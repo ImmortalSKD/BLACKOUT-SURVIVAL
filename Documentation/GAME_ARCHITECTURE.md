@@ -1,0 +1,132 @@
+# BLACKOUT — Technical Architecture
+
+> Version 0.1 — living document. Every module gets a section; update status as code lands.
+
+## 1. Technology stack
+
+| Layer | Choice | Why |
+|---|---|---|
+| Engine | Unity 6 (LTS) | Current LTS, URP + Android-first performance tooling |
+| Rendering | URP | Mobile-suitable, shader graph, forward+ |
+| Camera | Cinemachine 3 | Isometric rig + shake/transitions for free |
+| Input | Unity Input System | Touch + mouse/keyboard abstraction for future Windows |
+| Navigation | AI Navigation (NavMesh) | Survivor & enemy movement |
+| UI | Unity UI (uGUI) | Battle-tested on mobile; UIToolkit deferred unless needed |
+| 3D assets | Blender → FBX | Standard pipeline |
+| Ads | Google AdMob (later) | Rewarded only; wired last; grants server-validated once a backend exists (SECURITY_POLICY §4) |
+
+**Deliberately excluded:** networking/multiplayer, addressables (until content volume demands), DOTS/ECS (no proven need), custom render pipelines.
+
+## 2. Architecture principles
+
+1. **Modules own their domain.** Each module below is one folder under `Assets/_Project/Scripts/`, with a public surface of interfaces + events. Cross-module calls go through interfaces; modules never reference each other's concrete classes where an interface suffices.
+2. **Composition over inheritance.** `MonoBehaviour`s are thin adapters; real logic lives in plain C# classes that are unit-testable without Unity.
+3. **Data-driven.** All tunables and content definitions are ScriptableObjects under `Assets/_Project/Data/`. Code reads definitions; definitions never reference scene objects.
+4. **Events over polling** where ordering doesn't matter (e.g. `OnResourceChanged`); direct service calls where it does (e.g. save/load pipeline).
+5. **Single scene philosophy** — one persistent scene with additive scene loading for districts later. Simpler save/state model for mobile.
+6. **Android-first budgets:** no allocations in `Update`; object pooling for transient entities; total install < 300 MB target; 60 fps mid-range device target with a 30 fps fallback mode.
+
+## 3. Bootstrap & lifetime model
+
+Three-tier lifetime:
+
+- **Persistent services** (created once at boot, live for the whole app): `GameManager`, `SaveLoadService`, `EventBus`, `AudioService`, later `AdService`.
+  Bootstrapped by a single `GameBootstrap` GameObject in the persistent scene. Each service is a plain C# class registered in a tiny `ServiceLocator`-lite container; `MonoBehaviour` wrappers attach where Unity lifetime is needed.
+- **Session systems** (reset on new game / load): world state, survivor roster, shelter grid.
+- **Transient entities** (pooled): scavenging effects, projectiles, UI popups.
+
+Scene flow: `Boot` scene → instantiates persistent services → loads `Shelter` scene → districts load additively during expeditions (later).
+
+## 4. Module map
+
+All code lives under `Assets/_Project/Scripts/<Module>/`. Namespace: `Blackout.<Module>`.
+Status legend: ○ planned · ◐ partially implemented · ● implemented & tested
+
+| Module | Namespace | Owns | Status |
+|---|---|---|---|
+| Core | `Blackout.Core` | Bootstrap, service locator, game state machine (Boot/MainMenu/Expedition/Shelter/GameOver), time-of-day clock, event bus | ○ |
+| Player | `Blackout.Player` | Direct player-survivor control for expeditions (move/interact); touch input adapters | ○ |
+| Camera | `Blackout.CameraRig` | Cinemachine isometric rig: pan/zoom/edge-scroll, focus targets, shake | ○ |
+| Inventory | `Blackout.Inventory` | Item definitions (SO), stacks, transfers, capacity, equipped gear | ○ |
+| Resources | `Blackout.Resources` | Stockpile model: fuel, scrap, food, medicine, components; change validation; change events | ○ |
+| Survival | `Blackout.Survival` | Hunger, warmth, morale, health over time; day-based needs tick | ○ |
+| Shelter | `Blackout.Shelter` | Build/upgrade system: grid/placement, construction timers, room definitions | ○ |
+| Power | `Blackout.Power` | Electricity simulation: generators, storage, distribution graph, load shedding | ○ |
+| SurvivorAI | `Blackout.Survivors` | Survivor agents: needs-driven behaviour tree/FSM, assignments, combat basics | ○ |
+| World | `Blackout.World` | District maps, scavenge nodes, landmarks, ambient props, map streaming | ○ |
+| DayNight | `Blackout.DayNight` | Day/night cycle: sun/moon lighting, skybox, ambience triggers, night danger window | ○ |
+| Missions | `Blackout.Missions` | Objectives, story chapter gating, data-slate collectibles | ○ |
+| Audio | `Blackout.Audio` | Music/ambience states, SFX bank, mixer groups, mobile-friendly voice limits | ○ |
+| UI | `Blackout.UI` | HUD, build menu, inventory screens, power board, toasts; MVP per-screen presenters | ○ |
+| SaveLoad | `Blackout.SaveLoad` | Versioned save files, JSON + checksum, validation pipeline, cloud-later | ○ |
+| Monetisation | `Blackout.Monetisation` | AdMob rewarded-ads adapter (future): request/show, strict client-callback validation now, server-verified grants when a backend exists, reward grant | ○ |
+
+Dependency rule: lower modules (Core, Resources, Inventory) never reference upper modules (UI, Monetisation). UI reads everything; almost nothing reads UI. Power/Shelter/Survival depend on Resources; Missions reads everything, writes through services only.
+
+### Event bus conventions
+
+Strongly-typed struct events (e.g. `ResourceChangedEvent { ResourceId, Old, New }`) dispatched through `IEventBus`; UI and audio subscribe, gameplay publishes. Keep payloads immutable.
+
+## 5. ScriptableObject data plan
+
+```
+Assets/_Project/Data/
+  Items/        ItemDefinition (id, name, icon, stack size, category, tags)
+  Buildings/    BuildingDefinition (id, prefab ref, cost, power draw, footprint, upgrade chain)
+  Survivors/    SurvivorArchetype (traits, needs rates, combat stats)
+  Districts/    DistrictDefinition (map ref, node tables, threat tables, unlock conditions)
+  Power/        GeneratorDefinition, PowerStorageDefinition
+  Progression/  ChapterDefinition, MissionDefinition
+  Economy/      LootTable, EconomyTuning (global rates)
+  Audio/        AudioBank
+```
+
+Rules: SOs are content, not state — runtime state lives in plain C# models held by services. SOs never hold scene references. Editor tooling (custom inspectors) comes after the data shapes stabilise.
+
+## 6. Save/load design (summary)
+
+- Single JSON document, schema-versioned (`"v": 1`), stored under `Application.persistentDataPath`.
+- **Validation pipeline on load:** version migration → schema check → range checks (no negative/NaN resources, sane survivor state) → checksum. Corrupt/tampered save → refuse load, offer new game, keep `.bak` copy of previous save.
+- See SECURITY_POLICY.md §2 for the policy and THREAT_MODEL.md §3.1 for the threats behind this.
+
+## 7. Testing strategy
+
+- Plain C# logic (inventory, resources, power sim, save validation) gets **Unity Test Framework EditMode tests** — these are the priority because they run fast and cover the rules that matter.
+- PlayMode tests for save/load round-trip and one smoke test per new big system.
+- Test assemblies under `Assets/_Project/Tests/` (EditMode + PlayMode).
+- Rule: security-relevant logic (validation, economy bounds) does not ship without tests.
+
+## 8. Package manifest (planned, pinned when project is created)
+
+Versions below verified against Unity 6000.0 LTS released-package listings (2026-12); confirm in Package Manager at project creation, since patch releases move.
+
+| Package | Version (Unity 6000.0) | Reason |
+|---|---|---|
+| com.unity.render-pipelines.universal | 17.0.x (latest 17.0.4) | Rendering |
+| com.unity.cinemachine | 3.1.x (latest 3.1.8) | Camera rig |
+| com.unity.inputsystem | 1.x line (latest 1.20.2 for 6000.0; renumbered 6.x from Unity 6.7) | Touch + KB/M |
+| com.unity.ai.navigation | 2.0.x (latest 2.0.17) | NavMesh |
+| com.unity.test-framework | 1.4.x (latest 1.4.5 for 6000.0; 1.4.6 targets 6000.2) | Tests |
+| com.unity.ugui | Bundled (TMP now ships inside uGUI in Unity 6; no standalone TMP package) | Text |
+| (later) Google AdMob | latest at M5 | Rewarded ads — added only when that milestone starts |
+
+Nothing else without a written reason here.
+
+## 9. Performance plan (Android)
+
+- Draw calls: shared material palette, GPU instancing for props, static batching for shelter/world geometry.
+- Pool everything transient (effects, popups, projectiles).
+- Zero-allocation hot paths: no LINQ in `Update`, cached component references, event dispatch without boxing (struct events, generic bus).
+- Lighting: baked lightmaps for shelter/districts; real-time limited to player-carried light + generator floodlights; one directional light.
+- Texture budget: 2K max for hero assets, 512–1K for props, ASTC compression.
+- TextMeshPro: reuse font assets, avoid per-frame `SetText` on changing labels (use `SetVerticesDirty` only when value changes).
+
+## 10. Risks & mitigations
+
+| Risk | Mitigation |
+|---|---|
+| Power sim becomes O(n²) as shelter grows | Cap systems per shelter; event-driven recalculation on topology change only |
+| Save bloat from world state | Save only deltas that matter (opened nodes, not prop positions) |
+| AdMob integration blocks release | Strictly last milestone; adapter interface lets gameplay ship without it |
+| Scope creep in survivor AI | Behaviour tree scoped to needs + assignments; combat stays simple, number-based until M4 |
+| Isometric art readable on phones | Validate every tile/prop at 5" screen early (M1 art test) |
