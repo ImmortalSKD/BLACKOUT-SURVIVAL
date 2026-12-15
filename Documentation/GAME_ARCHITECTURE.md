@@ -8,7 +8,7 @@
 |---|---|---|
 | Engine | Unity 6 (LTS) | Current LTS, URP + Android-first performance tooling |
 | Rendering | URP | Mobile-suitable, shader graph, forward+ |
-| Camera | Cinemachine 3 | Isometric rig + shake/transitions for free |
+| Camera | Cinemachine (3.x API — builtin core package, pinned 6.7.0) | Isometric rig + shake/transitions for free |
 | Input | Unity Input System | Touch + mouse/keyboard abstraction for future Windows |
 | Navigation | AI Navigation (NavMesh) | Survivor & enemy movement |
 | UI | Unity UI (uGUI) | Battle-tested on mobile; UIToolkit deferred unless needed |
@@ -96,21 +96,49 @@ Rules: SOs are content, not state — runtime state lives in plain C# models hel
 - Test assemblies under `Assets/_Project/Tests/` (EditMode + PlayMode).
 - Rule: security-relevant logic (validation, economy bounds) does not ship without tests.
 
-## 8. Package manifest (planned, pinned when project is created)
+## 8. Package manifest (installed & pinned — project created 2026-12-14)
 
-Versions below verified against Unity 6000.0 LTS released-package listings (2026-12); confirm in Package Manager at project creation, since patch releases move.
+Project runs **Unity 6000.7.0f1** (Universal 3D / URP template). Sources and versions below are the
+actual resolved state in `BLACKOUT/Packages/manifest.json` + `packages-lock.json` (verified
+2026-12-15, including a clean batch-mode re-resolve and compile after the embedded-package
+cleanup). Two notes on Unity 6.6+ packaging: **Cinemachine is a core package** — since Unity 6.6
+it ships inside the editor (BuiltInPackages) and its version number tracks the editor (6.7.0 in
+Unity 6000.7; the code namespace/API is still the Cinemachine 3.x `Unity.Cinemachine` line —
+3.1.x was the last registry-distributed line). Even core packages still need a `manifest.json`
+entry to resolve — nothing pulls Cinemachine transitively, so `"com.unity.cinemachine": "6.7.0"`
+is pinned explicitly and locks as `builtin`. Unity also renumbered some packages when
+6.x-line versioning began (Input System, Test Framework).
 
-| Package | Version (Unity 6000.0) | Reason |
-|---|---|---|
-| com.unity.render-pipelines.universal | 17.0.x (latest 17.0.4) | Rendering |
-| com.unity.cinemachine | 3.1.x (latest 3.1.8) | Camera rig |
-| com.unity.inputsystem | 1.x line (latest 1.20.2 for 6000.0; renumbered 6.x from Unity 6.7) | Touch + KB/M |
-| com.unity.ai.navigation | 2.0.x (latest 2.0.17) | NavMesh |
-| com.unity.test-framework | 1.4.x (latest 1.4.5 for 6000.0; 1.4.6 targets 6000.2) | Tests |
-| com.unity.ugui | Bundled (TMP now ships inside uGUI in Unity 6; no standalone TMP package) | Text |
-| (later) Google AdMob | latest at M5 | Rewarded ads — added only when that milestone starts |
+| Package | Source | Resolved (6000.7) | Reason |
+|---|---|---|---|
+| com.unity.render-pipelines.universal | registry | 17.7.0 | Rendering |
+| com.unity.cinemachine | **builtin** (manifest pin `"6.7.0"`; editor core package) | 6.7.0 (= editor 6000.7; 3.x API) | Camera rig |
+| com.unity.splines | registry (transitive dep of Cinemachine, depth 1) | 2.9.2 (Cinemachine declares ≥ 2.8.4) | Pulled in by Cinemachine |
+| com.unity.inputsystem | builtin | 6.7.0 (renumbered from the 1.x line) | Touch + KB/M |
+| com.unity.ai.navigation | registry (manifest pin 2.0.17) | 2.0.17 (latest; min Unity 6000.0) | NavMesh |
+| com.unity.test-framework | builtin | 1.9.0 (renumbered from 1.4.x) | Tests |
+| com.unity.ugui | builtin | 2.7.0 (TMP now ships inside uGUI in Unity 6; no standalone TMP package) | Text |
+| (later) Google AdMob | registry, added at M5 | latest at M5 | Rewarded ads — added only when that milestone starts |
 
 Nothing else without a written reason here.
+
+**History note (2026-12-15):** Cinemachine and AI Navigation were briefly present as *embedded*
+copies (`Packages/com.unity.cinemachine` 6.7.0, `Packages/com.unity.ai.navigation` 2.0.17 —
+created via Package Manager "Embed" during an editor session). Embedded copies override manifest
+pins and would have committed ~39 MB of package source to git, so both were removed with the
+project closed (backups in `Backups/package-backups-2026-12-15/`). AI Navigation stays pinned at
+2.0.17 from the registry. Cinemachine was initially left with no manifest entry on the assumption
+the editor auto-injects core packages — a batch-mode verify proved it does not (0 package
+registrations, no `Unity.Cinemachine.dll`); the explicit `"com.unity.cinemachine": "6.7.0"` pin
+was then re-added and verified to resolve as `builtin` with `Unity.Cinemachine.dll` compiled and
+zero resolution/compile errors. Lesson recorded: **builtin ≠ automatic — a package resolves only
+if it is in the manifest or is a dependency of something that is.**
+
+**Project location note (2026-12-15):** the Unity project lives at `C:\BLACKOUT\BLACKOUT`
+(a subfolder), not at the repository root as originally planned. The approved direction is
+option 1c — single Git repository, Unity project stays in the subfolder. The exact migration
+plan (removing the nested `.git` Unity Hub created, moving `.gitattributes` to root) is in
+[REPO_MIGRATION_PLAN.md](REPO_MIGRATION_PLAN.md) and runs only on final approval.
 
 ## 9. Performance plan (Android)
 
