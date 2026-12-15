@@ -1,0 +1,80 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Blackout.Core
+{
+    public sealed class GameBootstrap : MonoBehaviour
+    {
+        [SerializeField] private string _shelterSceneName = "Shelter";
+        [SerializeField] private float _defaultDayLength = 1200f;
+
+        private IServiceLocator _serviceLocator;
+        private IEventBus _eventBus;
+        private IGameStateMachine _stateMachine;
+        private ITimeOfDayService _timeOfDayService;
+
+        private void Awake()
+        {
+            InitializeServices();
+            RegisterServices();
+            InitializeStateMachine();
+            LoadShelterScene();
+        }
+
+        private void InitializeServices()
+        {
+            _serviceLocator = new ServiceLocator();
+            _eventBus = new EventBus();
+            _stateMachine = new GameStateMachine();
+            _timeOfDayService = new TimeOfDayService();
+            _timeOfDayService.SetDayLength(_defaultDayLength);
+        }
+
+        private void RegisterServices()
+        {
+            _serviceLocator.Register(_serviceLocator);
+            _serviceLocator.Register(_eventBus);
+            _serviceLocator.Register(_stateMachine);
+            _serviceLocator.Register(_timeOfDayService);
+        }
+
+        private void InitializeStateMachine()
+        {
+            _stateMachine.OnStateChanged += OnStateChanged;
+            _stateMachine.TransitionTo(GameState.Boot);
+            _stateMachine.TransitionTo(GameState.MainMenu);
+        }
+
+        private void LoadShelterScene()
+        {
+            if (!string.IsNullOrEmpty(_shelterSceneName))
+            {
+                SceneManager.LoadSceneAsync(_shelterSceneName, LoadSceneMode.Additive);
+            }
+        }
+
+        private void OnStateChanged(GameState previous, GameState current)
+        {
+            Debug.Log($"[GameBootstrap] State changed: {previous} → {current}");
+        }
+
+        private void Update()
+        {
+            _timeOfDayService.AdvanceTime(Time.deltaTime);
+        }
+
+        private void OnDestroy()
+        {
+            if (_stateMachine != null)
+                _stateMachine.OnStateChanged -= OnStateChanged;
+
+            _serviceLocator?.Clear();
+            _eventBus?.Clear();
+        }
+
+        public IServiceLocator ServiceLocator => _serviceLocator;
+        public IEventBus EventBus => _eventBus;
+        public IGameStateMachine StateMachine => _stateMachine;
+        public ITimeOfDayService TimeOfDayService => _timeOfDayService;
+    }
+}
