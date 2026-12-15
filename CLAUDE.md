@@ -53,8 +53,8 @@ Backups/           # Local only — gitignored
 
 - [x] Repository initialised, documentation complete (see Documentation/)
 - [~] M0: Unity 6 project created — **at `BLACKOUT/` subfolder, not repo root** (single-repo
-  consolidation approved as option 1c; migration plan in Documentation/REPO_MIGRATION_PLAN.md,
-  awaiting final approval). Packages pinned (Unity 6000.7.0f1: URP 17.7.0, Input System 6.7.0,
+  consolidation executed 2026-12-16 (option 1c; see
+  Documentation/REPO_MIGRATION_PLAN.md for the executed plan)). Packages pinned (Unity 6000.7.0f1: URP 17.7.0, Input System 6.7.0,
   Cinemachine 3.1.8, AI Navigation 2.0.17, uGUI/TMP 2.7.0, Test Framework 1.9.0).
   `Assets/_Project/` folder structure in place. Template cruft (TutorialInfo/, Readme.asset)
   still present — deletion pending approval. Package install pending Unity editor re-focus.
