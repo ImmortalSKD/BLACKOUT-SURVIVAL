@@ -23,7 +23,7 @@ namespace Blackout.CameraRig
         private void Awake()
         {
             if (_cameraRig == null)
-                _cameraRig = FindFirstObjectByType<IsometricCameraRig>();
+                _cameraRig = FindAnyObjectByType<IsometricCameraRig>();
 
             if (_inputActions != null)
             {

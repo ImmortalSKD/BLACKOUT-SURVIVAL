@@ -28,7 +28,7 @@ namespace Blackout.Player
                 _playerController = GetComponent<PlayerController>();
 
             if (_cameraRig == null)
-                _cameraRig = FindFirstObjectByType<IsometricCameraRig>();
+                _cameraRig = FindAnyObjectByType<IsometricCameraRig>();
 
             _mainCamera = Camera.main;
 
@@ -117,12 +117,10 @@ namespace Blackout.Player
                 return;
 
             Vector2 screenPos = Vector2.zero;
-            bool isTouch = false;
 
             if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed)
             {
                 screenPos = Touchscreen.current.primaryTouch.position.ReadValue();
-                isTouch = true;
             }
             else if (_mousePositionAction != null)
             {

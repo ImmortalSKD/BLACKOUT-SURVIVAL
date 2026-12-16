@@ -7,7 +7,6 @@ namespace Blackout.DayNight
     {
         [Header("Sun Settings")]
         [SerializeField] private Light _sunLight;
-        [SerializeField] private float _sunRotationSpeed = 1f; // degrees per second (360°/dayLength)
 
         [Header("Light Gradient")]
         [SerializeField] private Gradient _sunColorGradient;
@@ -30,7 +29,7 @@ namespace Blackout.DayNight
                 _sunLight = GetComponent<Light>();
 
             if (_sunLight == null)
-                _sunLight = FindFirstObjectByType<Light>();
+                _sunLight = FindAnyObjectByType<Light>();
 
             _initialSunRotation = _sunLight != null ? _sunLight.transform.rotation : Quaternion.identity;
 

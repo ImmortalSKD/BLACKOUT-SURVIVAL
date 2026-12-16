@@ -3,6 +3,13 @@ using Unity.Cinemachine;
 
 namespace Blackout.CameraRig
 {
+    /// <summary>
+    /// Single writer for the camera's world position: this rig positions the
+    /// CinemachineCamera transform itself (pan + follow). Cinemachine provides
+    /// the orthographic lens and the Brain; no CM3 body component drives
+    /// position, so nothing else fights this script for transform.position.
+    /// While panning, follow is suspended and resumes after an idle delay.
+    /// </summary>
     [RequireComponent(typeof(CinemachineCamera))]
     public sealed class IsometricCameraRig : MonoBehaviour
     {
@@ -14,6 +21,7 @@ namespace Blackout.CameraRig
 
         [Header("Follow Settings")]
         [SerializeField] private float _followDamping = 0.1f;
+        [SerializeField] private float _followResumeDelay = 2f;
         [SerializeField] private Vector3 _followOffset = Vector3.zero;
 
         [Header("Pan Settings")]
@@ -27,12 +35,13 @@ namespace Blackout.CameraRig
         [SerializeField] private float _zoomDamping = 0.1f;
 
         private CinemachineCamera _cinemachineCamera;
-        private CinemachineFollow _cinemachineFollow;
         private Transform _followTarget;
         private Vector3 _targetPosition;
         private float _targetOrthographicSize;
         private Vector3 _velocity = Vector3.zero;
         private float _zoomVelocity = 0f;
+        private bool _followSuspended;
+        private float _panIdleTimer;
 
         public Transform FollowTarget
         {
@@ -40,10 +49,11 @@ namespace Blackout.CameraRig
             set
             {
                 _followTarget = value;
-                if (_cinemachineCamera != null)
-                    _cinemachineCamera.Follow = value;
+                _followSuspended = false; // a newly assigned target re-engages follow
             }
         }
+
+        public bool IsFollowing => _followTarget != null && !_followSuspended;
 
         public float OrthographicSize
         {
@@ -54,13 +64,6 @@ namespace Blackout.CameraRig
         private void Awake()
         {
             _cinemachineCamera = GetComponent<CinemachineCamera>();
-            _cinemachineFollow = _cinemachineCamera.GetCinemachineComponent(CinemachineCore.Stage.Body) as CinemachineFollow;
-
-            if (_cinemachineFollow == null)
-            {
-                _cinemachineFollow = _cinemachineCamera.gameObject.AddComponent<CinemachineFollow>();
-            }
-
             ConfigureCamera();
             _targetOrthographicSize = _orthographicSize;
             _targetPosition = transform.position;
@@ -68,46 +71,67 @@ namespace Blackout.CameraRig
 
         private void ConfigureCamera()
         {
-            // Set orthographic lens settings
             var lens = _cinemachineCamera.Lens;
             lens.ModeOverride = LensSettings.OverrideModes.Orthographic;
             lens.OrthographicSize = _orthographicSize;
             _cinemachineCamera.Lens = lens;
 
-            // Set camera rotation
             _cinemachineCamera.transform.rotation = Quaternion.Euler(_isometricRotation);
 
-            // Configure follow offset
-            if (_cinemachineFollow != null)
-            {
-                _cinemachineFollow.FollowOffset = _followOffset;
-                // Cinemachine 3 uses TrackerSettings.PositionDamping for damping
-                var settings = _cinemachineFollow.TrackerSettings;
-                settings.PositionDamping = Vector3.one * _followDamping;
-                _cinemachineFollow.TrackerSettings = settings;
-            }
+            // Single-writer rule: the rig owns world position. Ensure no CM3
+            // procedural body contends for transform.position.
+            _cinemachineCamera.Follow = null;
+
+            var strayBody = GetComponent<CinemachineFollow>();
+            if (strayBody != null)
+                Destroy(strayBody);
         }
 
         private void LateUpdate()
         {
-            HandleFollow();
+            HandlePosition();
             HandleZoom();
         }
 
-        private void HandleFollow()
+        private void HandlePosition()
         {
-            if (_followTarget == null)
-                return;
+            if (_followSuspended)
+            {
+                // Free pan: smooth toward the accumulated pan target.
+                _panIdleTimer += Time.deltaTime;
 
-            Vector3 targetPos = _followTarget.position + _followOffset;
-            _targetPosition = Vector3.SmoothDamp(_targetPosition, targetPos, ref _velocity, _followDamping);
-            transform.position = _targetPosition;
+                if (_panIdleTimer >= _followResumeDelay && _followTarget != null)
+                {
+                    _followSuspended = false;
+                    _targetPosition = _followTarget.position + _followOffset;
+                }
+                else
+                {
+                    transform.position = Vector3.SmoothDamp(
+                        transform.position, _targetPosition, ref _velocity, _panDamping);
+                }
+            }
+            else if (_followTarget != null)
+            {
+                _targetPosition = _followTarget.position + _followOffset;
+                transform.position = Vector3.SmoothDamp(
+                    transform.position, _targetPosition, ref _velocity, _followDamping);
+            }
         }
 
         public void Pan(Vector2 delta)
         {
             if (delta == Vector2.zero)
                 return;
+
+            if (_followTarget != null && !_followSuspended)
+            {
+                // Entering free-pan: seed the pan target from the live position.
+                _followSuspended = true;
+                _panIdleTimer = 0f;
+                _targetPosition = transform.position;
+                _velocity = Vector3.zero;
+            }
 
             float x = _invertPanX ? -delta.x : delta.x;
             float y = _invertPanY ? -delta.y : delta.y;
@@ -153,6 +177,7 @@ namespace Blackout.CameraRig
                 _targetPosition = _followTarget.position + _followOffset;
                 transform.position = _targetPosition;
                 _velocity = Vector3.zero;
+                _followSuspended = false;
             }
         }
 
