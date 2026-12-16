@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.AI;
 using Blackout.Core;
@@ -19,7 +20,7 @@ namespace Blackout.Player
         private IInteractable _targetInteractable;
 
         public Vector3 CurrentDestination => _currentDestination;
-        public bool IsMoving => _hasDestination && _agent != null && _agent.pathPending == false && _agent.remainingDistance > _stoppingDistance;
+        public bool IsMoving => _hasDestination && _agent != null && !_agent.pathPending && _agent.remainingDistance > _stoppingDistance;
 
         public event Action OnDestinationReached;
 
@@ -43,7 +44,7 @@ namespace Blackout.Player
 
                     if (_targetInteractable != null)
                     {
-                        _targetInteractable.Interact(this);
+                        _targetInteractable.Interact(transform.position);
                         _targetInteractable = null;
                     }
                 }
@@ -52,11 +53,9 @@ namespace Blackout.Player
 
         public void SetDestination(Vector3 worldPosition)
         {
-            if (_agent == null)
-                return;
+            if (_agent == null) return;
 
-            NavMeshHit hit;
-            if (NavMesh.SamplePosition(worldPosition, out hit, 2f, NavMesh.AllAreas))
+            if (NavMesh.SamplePosition(worldPosition, out var hit, 2f, NavMesh.AllAreas))
             {
                 _currentDestination = hit.position;
                 _agent.SetDestination(_currentDestination);
@@ -71,11 +70,9 @@ namespace Blackout.Player
 
         public void SetDestinationWithInteraction(Vector3 worldPosition, IInteractable interactable)
         {
-            if (_agent == null)
-                return;
+            if (_agent == null) return;
 
-            NavMeshHit hit;
-            if (NavMesh.SamplePosition(worldPosition, out hit, 2f, NavMesh.AllAreas))
+            if (NavMesh.SamplePosition(worldPosition, out var hit, 2f, NavMesh.AllAreas))
             {
                 _currentDestination = hit.position;
                 _agent.SetDestination(_currentDestination);

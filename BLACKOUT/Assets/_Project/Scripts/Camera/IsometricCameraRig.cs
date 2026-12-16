@@ -1,9 +1,9 @@
 using UnityEngine;
-using Cinemachine;
+using Unity.Cinemachine;
 
 namespace Blackout.CameraRig
 {
-    [RequireComponent(typeof(CinemachineVirtualCamera))]
+    [RequireComponent(typeof(CinemachineCamera))]
     public sealed class IsometricCameraRig : MonoBehaviour
     {
         [Header("Isometric Settings")]
@@ -26,8 +26,8 @@ namespace Blackout.CameraRig
         [SerializeField] private float _zoomSpeed = 5f;
         [SerializeField] private float _zoomDamping = 0.1f;
 
-        private CinemachineVirtualCamera _virtualCamera;
-        private CinemachineOrthographicLens _orthographicLens;
+        private CinemachineCamera _cinemachineCamera;
+        private CinemachineFollow _cinemachineFollow;
         private Transform _followTarget;
         private Vector3 _targetPosition;
         private float _targetOrthographicSize;
@@ -40,8 +40,8 @@ namespace Blackout.CameraRig
             set
             {
                 _followTarget = value;
-                if (_virtualCamera != null)
-                    _virtualCamera.Follow = value;
+                if (_cinemachineCamera != null)
+                    _cinemachineCamera.Follow = value;
             }
         }
 
@@ -53,28 +53,38 @@ namespace Blackout.CameraRig
 
         private void Awake()
         {
-            _virtualCamera = GetComponent<CinemachineVirtualCamera>();
-            _orthographicLens = _virtualCamera.GetCinemachineComponent<CinemachineOrthographicLens>();
+            _cinemachineCamera = GetComponent<CinemachineCamera>();
+            _cinemachineFollow = _cinemachineCamera.GetCinemachineComponent(CinemachineCore.Stage.Body) as CinemachineFollow;
 
-            if (_orthographicLens == null)
+            if (_cinemachineFollow == null)
             {
-                _virtualCamera.AddCinemachineComponent<CinemachineOrthographicLens>();
-                _orthographicLens = _virtualCamera.GetCinemachineComponent<CinemachineOrthographicLens>();
+                _cinemachineFollow = _cinemachineCamera.gameObject.AddComponent<CinemachineFollow>();
             }
 
             ConfigureCamera();
             _targetOrthographicSize = _orthographicSize;
+            _targetPosition = transform.position;
         }
 
         private void ConfigureCamera()
         {
-            _virtualCamera.Lens.Orthographic = true;
-            _orthographicLens.OrthographicSize = _orthographicSize;
-            _virtualCamera.transform.rotation = Quaternion.Euler(_isometricRotation);
+            // Set orthographic lens settings
+            var lens = _cinemachineCamera.Lens;
+            lens.ModeOverride = LensSettings.OverrideModes.Orthographic;
+            lens.OrthographicSize = _orthographicSize;
+            _cinemachineCamera.Lens = lens;
 
-            if (_virtualCamera.Follow != null)
+            // Set camera rotation
+            _cinemachineCamera.transform.rotation = Quaternion.Euler(_isometricRotation);
+
+            // Configure follow offset
+            if (_cinemachineFollow != null)
             {
-                _virtualCamera.GetCinemachineComponent<CinemachineTransposer>().m_FollowOffset = _followOffset;
+                _cinemachineFollow.FollowOffset = _followOffset;
+                // Cinemachine 3 uses TrackerSettings.PositionDamping for damping
+                var settings = _cinemachineFollow.TrackerSettings;
+                settings.PositionDamping = Vector3.one * _followDamping;
+                _cinemachineFollow.TrackerSettings = settings;
             }
         }
 
@@ -123,14 +133,16 @@ namespace Blackout.CameraRig
 
         private void HandleZoom()
         {
-            if (!Mathf.Approximately(_orthographicLens.OrthographicSize, _targetOrthographicSize))
+            var lens = _cinemachineCamera.Lens;
+            if (!Mathf.Approximately(lens.OrthographicSize, _targetOrthographicSize))
             {
-                _orthographicLens.OrthographicSize = Mathf.SmoothDamp(
-                    _orthographicLens.OrthographicSize,
+                lens.OrthographicSize = Mathf.SmoothDamp(
+                    lens.OrthographicSize,
                     _targetOrthographicSize,
                     ref _zoomVelocity,
                     _zoomDamping
                 );
+                _cinemachineCamera.Lens = lens;
             }
         }
 
@@ -148,9 +160,11 @@ namespace Blackout.CameraRig
         {
             _orthographicSize = Mathf.Clamp(_orthographicSize, _minOrthographicSize, _maxOrthographicSize);
 
-            if (_orthographicLens != null)
+            if (_cinemachineCamera != null)
             {
-                _orthographicLens.OrthographicSize = _orthographicSize;
+                var lens = _cinemachineCamera.Lens;
+                lens.OrthographicSize = _orthographicSize;
+                _cinemachineCamera.Lens = lens;
             }
         }
     }

@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using Blackout.Player;
 using Blackout.CameraRig;
+using Blackout.Core;
 
 namespace Blackout.Player
 {

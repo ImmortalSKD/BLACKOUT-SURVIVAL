@@ -1,3 +1,5 @@
+using System;
+
 namespace Blackout.Core
 {
     public interface IGameStateMachine

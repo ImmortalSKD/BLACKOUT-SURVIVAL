@@ -1,5 +1,5 @@
+using System;
 using UnityEngine;
-using Blackout.Player;
 using Blackout.Core;
 
 namespace Blackout.World
@@ -18,10 +18,12 @@ namespace Blackout.World
 
         public string InteractionPrompt => $"Scavenge ({_maxInteractions - _currentInteractions} remaining)";
 
+        private static int _nodeIdCounter = 0;
+
         private void Awake()
         {
             if (string.IsNullOrEmpty(_nodeId))
-                _nodeId = $"scavenge_{GetInstanceID()}";
+                _nodeId = $"scavenge_{++_nodeIdCounter}";
         }
 
         private void Start()
@@ -31,7 +33,7 @@ namespace Blackout.World
                 _eventBus = bus;
         }
 
-        public bool CanInteract(IPlayerController player)
+        public bool CanInteract(Vector3 interactorPosition)
         {
             if (_currentInteractions >= _maxInteractions)
                 return false;
@@ -42,9 +44,9 @@ namespace Blackout.World
             return true;
         }
 
-        public void Interact(IPlayerController player)
+        public void Interact(Vector3 interactorPosition)
         {
-            if (!CanInteract(player))
+            if (!CanInteract(interactorPosition))
                 return;
 
             _currentInteractions++;
@@ -58,13 +60,7 @@ namespace Blackout.World
                 Destroy(feedback, 1f);
             }
 
-            _eventBus?.Publish(new ScavengeNodeInteractedEvent
-            {
-                NodeId = _nodeId,
-                InteractionCount = _currentInteractions,
-                MaxInteractions = _maxInteractions,
-                Position = transform.position
-            });
+            _eventBus?.Publish(new ScavengeNodeInteractedEvent(_nodeId, _currentInteractions, _maxInteractions, transform.position));
 
             if (_currentInteractions >= _maxInteractions)
             {
@@ -76,21 +72,25 @@ namespace Blackout.World
         {
             Debug.Log($"[ScavengeNode] {_nodeId} depleted, removing");
 
-            _eventBus?.Publish(new ScavengeNodeDepletedEvent
-            {
-                NodeId = _nodeId,
-                Position = transform.position
-            });
+            _eventBus?.Publish(new ScavengeNodeDepletedEvent(_nodeId, transform.position));
 
             Destroy(gameObject);
         }
 
         public readonly struct ScavengeNodeInteractedEvent : IEquatable<ScavengeNodeInteractedEvent>
         {
-            public string NodeId;
-            public int InteractionCount;
-            public int MaxInteractions;
-            public Vector3 Position;
+            public readonly string NodeId;
+            public readonly int InteractionCount;
+            public readonly int MaxInteractions;
+            public readonly Vector3 Position;
+
+            public ScavengeNodeInteractedEvent(string nodeId, int interactionCount, int maxInteractions, Vector3 position)
+            {
+                NodeId = nodeId;
+                InteractionCount = interactionCount;
+                MaxInteractions = maxInteractions;
+                Position = position;
+            }
 
             public bool Equals(ScavengeNodeInteractedEvent other) => NodeId == other.NodeId;
             public override bool Equals(object obj) => obj is ScavengeNodeInteractedEvent other && Equals(other);
@@ -99,8 +99,14 @@ namespace Blackout.World
 
         public readonly struct ScavengeNodeDepletedEvent : IEquatable<ScavengeNodeDepletedEvent>
         {
-            public string NodeId;
-            public Vector3 Position;
+            public readonly string NodeId;
+            public readonly Vector3 Position;
+
+            public ScavengeNodeDepletedEvent(string nodeId, Vector3 position)
+            {
+                NodeId = nodeId;
+                Position = position;
+            }
 
             public bool Equals(ScavengeNodeDepletedEvent other) => NodeId == other.NodeId;
             public override bool Equals(object obj) => obj is ScavengeNodeDepletedEvent other && Equals(other);

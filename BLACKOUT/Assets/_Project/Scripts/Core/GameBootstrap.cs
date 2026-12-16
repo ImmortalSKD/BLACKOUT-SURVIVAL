@@ -8,7 +8,7 @@ namespace Blackout.Core
         [SerializeField] private string _shelterSceneName = "Shelter";
         [SerializeField] private float _defaultDayLength = 1200f;
 
-        private IServiceLocator _serviceLocator;
+        private ServiceLocator _serviceLocator;
         private IEventBus _eventBus;
         private IGameStateMachine _stateMachine;
         private ITimeOfDayService _timeOfDayService;
@@ -23,16 +23,18 @@ namespace Blackout.Core
 
         private void InitializeServices()
         {
-            _serviceLocator = new ServiceLocator();
+            _serviceLocator = ServiceLocator.Instance;
             _eventBus = new EventBus();
             _stateMachine = new GameStateMachine();
             _timeOfDayService = new TimeOfDayService();
             _timeOfDayService.SetDayLength(_defaultDayLength);
+
+            // Register the ServiceLocator itself first so other services can resolve it
+            _serviceLocator.Register(_serviceLocator);
         }
 
         private void RegisterServices()
         {
-            _serviceLocator.Register(_serviceLocator);
             _serviceLocator.Register(_eventBus);
             _serviceLocator.Register(_stateMachine);
             _serviceLocator.Register(_timeOfDayService);
@@ -72,7 +74,7 @@ namespace Blackout.Core
             _eventBus?.Clear();
         }
 
-        public IServiceLocator ServiceLocator => _serviceLocator;
+        public ServiceLocator ServiceLocator => _serviceLocator;
         public IEventBus EventBus => _eventBus;
         public IGameStateMachine StateMachine => _stateMachine;
         public ITimeOfDayService TimeOfDayService => _timeOfDayService;
