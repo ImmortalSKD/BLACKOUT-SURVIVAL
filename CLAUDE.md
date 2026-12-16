@@ -52,12 +52,14 @@ Backups/           # Local only — gitignored
 ## Current status (update this section as milestones complete)
 
 - [x] Repository initialised, documentation complete (see Documentation/)
-- [~] M0: Unity 6 project created — **at `BLACKOUT/` subfolder, not repo root** (single-repo
-  consolidation executed 2026-12-16 (option 1c; see
-  Documentation/REPO_MIGRATION_PLAN.md for the executed plan)). Packages pinned (Unity 6000.7.0f1: URP 17.7.0, Input System 6.7.0,
-  Cinemachine 3.1.8, AI Navigation 2.0.17, uGUI/TMP 2.7.0, Test Framework 1.9.0).
+- [x] M0: Unity 6 project created and compiling clean (batch-mode compile verified 2026-12-17,
+  commit 3b95524). Project lives at `BLACKOUT/` subfolder, not repo root (single-repo
+  consolidation executed 2026-12-16, option 1c; see
+  Documentation/REPO_MIGRATION_PLAN.md for the executed plan). Packages pinned (Unity 6000.7.0f1:
+  URP 17.7.0, Input System 6.7.0, Cinemachine 6.7.0 (CM3 API — namespace `Unity.Cinemachine`),
+  AI Navigation 2.0.17, uGUI/TMP 2.7.0, Test Framework 1.9.0).
   `Assets/_Project/` folder structure in place. Template cruft (TutorialInfo/, Readme.asset)
-  still present — deletion pending approval. Package install pending Unity editor re-focus.
+  still present — deletion pending approval.
 - [ ] M1: first playable — camera, movement, interaction
 - [ ] M2+: see Documentation/DEVELOPMENT_ROADMAP.md
 
