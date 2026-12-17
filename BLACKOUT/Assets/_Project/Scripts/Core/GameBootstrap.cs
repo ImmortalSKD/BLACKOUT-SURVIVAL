@@ -49,10 +49,16 @@ namespace Blackout.Core
 
         private void LoadShelterScene()
         {
-            if (!string.IsNullOrEmpty(_shelterSceneName))
+            if (string.IsNullOrEmpty(_shelterSceneName))
+                return;
+
+            for (int i = 0; i < SceneManager.sceneCount; i++)
             {
-                SceneManager.LoadSceneAsync(_shelterSceneName, LoadSceneMode.Additive);
+                if (SceneManager.GetSceneAt(i).name == _shelterSceneName)
+                    return; // already loaded — pressing Play with Shelter open must not double-load
             }
+
+            SceneManager.LoadSceneAsync(_shelterSceneName, LoadSceneMode.Additive);
         }
 
         private void OnStateChanged(GameState previous, GameState current)

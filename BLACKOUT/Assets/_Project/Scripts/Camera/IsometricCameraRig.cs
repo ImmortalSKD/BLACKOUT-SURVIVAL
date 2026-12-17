@@ -35,7 +35,7 @@ namespace Blackout.CameraRig
         [SerializeField] private float _zoomDamping = 0.1f;
 
         private CinemachineCamera _cinemachineCamera;
-        private Transform _followTarget;
+        [SerializeField] private Transform _followTarget;
         private Vector3 _targetPosition;
         private float _targetOrthographicSize;
         private Vector3 _velocity = Vector3.zero;
@@ -116,6 +116,12 @@ namespace Blackout.CameraRig
                 _targetPosition = _followTarget.position + _followOffset;
                 transform.position = Vector3.SmoothDamp(
                     transform.position, _targetPosition, ref _velocity, _followDamping);
+            }
+            else
+            {
+                // No follow target: plain free camera — apply the pan/zoom target.
+                transform.position = Vector3.SmoothDamp(
+                    transform.position, _targetPosition, ref _velocity, _panDamping);
             }
         }
 

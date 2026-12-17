@@ -82,7 +82,8 @@ namespace Blackout.CameraRig
         private void OnPanPerformed(InputAction.CallbackContext context)
         {
             _isPanning = true;
-            _lastMousePosition = context.ReadValue<Vector2>();
+            if (_mousePositionAction != null)
+                _lastMousePosition = _mousePositionAction.ReadValue<Vector2>();
         }
 
         private void OnPanCanceled(InputAction.CallbackContext context)
