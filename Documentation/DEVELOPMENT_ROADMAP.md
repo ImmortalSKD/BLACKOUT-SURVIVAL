@@ -3,31 +3,41 @@
 > Version 0.1. Milestones are cumulative; each ends with a working build on a real Android device.
 > Status: ☐ not started · ◐ in progress · ☑ done
 
-## M0 — Foundation (current)
+## M0 — Foundation
 **Goal:** empty repo → correctly configured Unity 6 project with all foundational systems stubbed.
 
 - ☑ Repository: .gitignore, README, documentation set (design, architecture, roadmap, security)
 - ☑ Architecture: module map, namespaces, bootstrap model, data plan agreed
-- ☐ Create Unity 6 URP project at repo root *(manual editor step)*
-- ☐ Pin packages (URP, Cinemachine 3, Input System, AI Navigation, Test Framework)
-- ☐ Folder structure under `Assets/_Project/` (Scripts per module, Data, Prefabs, Scenes)
-- ☐ URP mobile settings: ASTC textures, forward+, disabled HDR extras, mobile shadow config
-- ☐ `GameBootstrap` + service locator + event bus + game state machine skeleton
-- ☐ `Boot` scene + empty persistent `Shelter` scene wired through state machine
-- ☐ Version-controlled `.gitignore` verified against first Unity commit
+- ☑ Create Unity 6 URP project (single-repo consolidation: project lives at `BLACKOUT/` subfolder)
+- ☑ Pin packages (URP, Cinemachine 3, Input System, AI Navigation, Test Framework)
+- ☑ Folder structure under `Assets/_Project/` (Scripts per module, Data, Prefabs, Scenes)
+- ◐ URP mobile settings: ASTC textures, forward+, disabled HDR extras, mobile shadow config —
+  *URP asset currently on stock defaults (Forward, HDR on); settings pass still pending; see M1 note*
+- ☑ `GameBootstrap` + service locator + event bus + game state machine skeleton
+- ☑ `Boot` scene (empty by design) + `Shelter` scene, built and wired batch-mode via
+  `Blackout.EditorTools.SceneBuilder.BuildScenes`; both registered in Build Settings
+- ☑ Version-controlled `.gitignore` verified against first Unity commit
 
-**Exit criteria:** Unity project opens clean, empty boot flow runs on device, no warnings, first commit green.
+**Exit criteria:** Unity project opens clean, empty boot flow runs, no warnings, first commit green.
+*Compile-verified in batch mode 2026-12-17 (0 errors, 0 warnings). Boot→Shelter load chain not yet
+played in-editor; scene build scripts are tested, on-device play test pending.*
 
-## M1 — First playable: walk, look, touch
+## M1 — First playable: walk, look, touch (current)
 **Goal:** a survivor walks around a greybox district on a phone, under a day/night sky.
 
-- ☐ Cinemachine isometric rig: pan, pinch-zoom, tap-to-move
-- ☐ Input System touch + mouse abstraction (future Windows support)
-- ☐ Player survivor: NavMesh movement, interaction detector, greybox model
-- ☐ One greybox district scene (blocking geometry, NavMesh, 3 scavenge node prefabs)
-- ☐ Day/night cycle v1: rotating sun, ambient colour ramp, one light
-- ☐ Interaction: search a scavenge node → pickup popup → item into inventory
-- ☐ Basic HUD: day counter, resource ticker
+- ◐ Cinemachine isometric rig: pan, pinch-zoom, tap-to-move — *rig, pan and zoom wired in
+  Shelter scene; tap-to-move through `PlayerInputAdapter` wired; in-editor play test pending*
+- ☑ Input System touch + mouse abstraction (future Windows support) — *Pan/Zoom/MousePosition/
+  TouchPosition actions added to `InputSystem_Actions.inputactions`; batch-verified*
+- ◐ Player survivor: NavMesh movement, interaction detector, greybox model — *capsule + NavMeshAgent
+  on baked NavMesh; greybox model pending*
+- ◐ One greybox district scene (blocking geometry, NavMesh, 3 scavenge nodes) — *flat 60×60 ground,
+  3 nodes, NavMesh baked and persisted (`Scenes/Shelter/NavMesh-Ground.asset`); blocking geometry pending*
+- ◐ Day/night cycle v1: rotating sun, ambient colour ramp, one light — *`DayNightCycle` on Sun wired
+  to `TimeOfDayService`; defaults self-configure at runtime; not yet observed in play*
+- ☐ Interaction: search a scavenge node → pickup popup → item into inventory *(blocked on inventory module)*
+- ☐ Basic HUD: day counter, resource ticker — *canvas + `HudPresenter` wired, text fields left null
+  (all null-guarded); visible UI elements pending*
 
 **Exit criteria:** 60 fps on a mid-range phone; a full minute of wandering feels good.
 

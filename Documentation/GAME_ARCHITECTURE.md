@@ -44,20 +44,20 @@ Status legend: ○ planned · ◐ partially implemented · ● implemented & tes
 
 | Module | Namespace | Owns | Status |
 |---|---|---|---|
-| Core | `Blackout.Core` | Bootstrap, service locator, game state machine (Boot/MainMenu/Expedition/Shelter/GameOver), time-of-day clock, event bus | ○ |
-| Player | `Blackout.Player` | Direct player-survivor control for expeditions (move/interact); touch input adapters | ○ |
-| Camera | `Blackout.CameraRig` | Cinemachine isometric rig: pan/zoom/edge-scroll, focus targets, shake | ○ |
+| Core | `Blackout.Core` | Bootstrap, service locator, game state machine (Boot/MainMenu/Expedition/Shelter/GameOver), time-of-day clock, event bus | ◐ |
+| Player | `Blackout.Player` | Direct player-survivor control for expeditions (move/interact); touch input adapters | ◐ |
+| Camera | `Blackout.CameraRig` | Cinemachine isometric rig: pan/zoom/edge-scroll, focus targets, shake | ◐ |
 | Inventory | `Blackout.Inventory` | Item definitions (SO), stacks, transfers, capacity, equipped gear | ○ |
 | Resources | `Blackout.Resources` | Stockpile model: fuel, scrap, food, medicine, components; change validation; change events | ○ |
 | Survival | `Blackout.Survival` | Hunger, warmth, morale, health over time; day-based needs tick | ○ |
 | Shelter | `Blackout.Shelter` | Build/upgrade system: grid/placement, construction timers, room definitions | ○ |
 | Power | `Blackout.Power` | Electricity simulation: generators, storage, distribution graph, load shedding | ○ |
 | SurvivorAI | `Blackout.Survivors` | Survivor agents: needs-driven behaviour tree/FSM, assignments, combat basics | ○ |
-| World | `Blackout.World` | District maps, scavenge nodes, landmarks, ambient props, map streaming | ○ |
-| DayNight | `Blackout.DayNight` | Day/night cycle: sun/moon lighting, skybox, ambience triggers, night danger window | ○ |
+| World | `Blackout.World` | District maps, scavenge nodes, landmarks, ambient props, map streaming | ◐ |
+| DayNight | `Blackout.DayNight` | Day/night cycle: sun/moon lighting, skybox, ambience triggers, night danger window | ◐ |
 | Missions | `Blackout.Missions` | Objectives, story chapter gating, data-slate collectibles | ○ |
 | Audio | `Blackout.Audio` | Music/ambience states, SFX bank, mixer groups, mobile-friendly voice limits | ○ |
-| UI | `Blackout.UI` | HUD, build menu, inventory screens, power board, toasts; MVP per-screen presenters | ○ |
+| UI | `Blackout.UI` | HUD, build menu, inventory screens, power board, toasts; MVP per-screen presenters | ◐ |
 | SaveLoad | `Blackout.SaveLoad` | Versioned save files, JSON + checksum, validation pipeline, cloud-later | ○ |
 | Monetisation | `Blackout.Monetisation` | AdMob rewarded-ads adapter (future): request/show, strict client-callback validation now, server-verified grants when a backend exists, reward grant | ○ |
 
@@ -66,6 +66,20 @@ Dependency rule: lower modules (Core, Resources, Inventory) never reference uppe
 ### Event bus conventions
 
 Strongly-typed struct events (e.g. `ResourceChangedEvent { ResourceId, Old, New }`) dispatched through `IEventBus`; UI and audio subscribe, gameplay publishes. Keep payloads immutable.
+
+### Editor tooling (`Blackout.EditorTools`)
+
+`Assets/_Project/Editor/SceneBuilder.cs` — batch-mode scene factory, run with
+`-executeMethod Blackout.EditorTools.SceneBuilder.BuildScenes`. Idempotent: every run recreates
+`Boot.unity` (empty by design — `Bootstrapper`'s `RuntimeInitializeOnLoadMethod` spawns
+`GameBootstrap`, which additively loads `Shelter`) and `Shelter.unity` (Ground, Player,
+Main Camera + CinemachineBrain, CameraRig, Sun + DayNightCycle, 3 ScavengeNodes, HUD canvas,
+NavMeshSurface bake), wires all serialized references via `SerializedObject`, bakes and persists
+the NavMesh as `Scenes/Shelter/NavMesh-Ground.asset` (BuildNavMesh alone keeps data in memory —
+without `AssetDatabase.CreateAsset` the reference serializes null on save), and registers both
+scenes in Build Settings (Boot first). Hand-edited scene changes are overwritten by the next
+run — treat the builder as the source of truth for scene structure until it is retired in
+favour of real prefabs. Status: ◐ (builder verified in batch mode; scenes not yet played).
 
 ## 5. ScriptableObject data plan
 

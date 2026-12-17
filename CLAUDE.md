@@ -59,8 +59,12 @@ Backups/           # Local only — gitignored
   URP 17.7.0, Input System 6.7.0, Cinemachine 6.7.0 (CM3 API — namespace `Unity.Cinemachine`),
   AI Navigation 2.0.17, uGUI/TMP 2.7.0, Test Framework 1.9.0).
   `Assets/_Project/` folder structure in place. Template cruft (TutorialInfo/, Readme.asset)
-  still present — deletion pending approval.
-- [ ] M1: first playable — camera, movement, interaction
+  still present — deletion pending approval. First playable scenes built and wired in batch
+  mode via `Blackout.EditorTools.SceneBuilder.BuildScenes` (2026-12-17): Boot.unity + Shelter.unity
+  (ground, player, camera rig, sun, scavenge nodes, HUD canvas, baked + persisted NavMesh),
+  registered in EditorBuildSettings. Scenes are compile/wiring-verified but not yet played in-editor.
+- [ ] M1: first playable — camera, movement, interaction (in progress — scene foundation
+  built; input actions extended; in-editor play test of Boot→Shelter pending)
 - [ ] M2+: see Documentation/DEVELOPMENT_ROADMAP.md
 
 ## Session workflow
