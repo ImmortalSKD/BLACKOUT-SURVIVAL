@@ -1,0 +1,19 @@
+{
+    "name": "Blackout.Tests.EditMode",
+    "rootNamespace": "Blackout.Tests",
+    "references": [
+        "Blackout.Core",
+        "UnityEngine.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
