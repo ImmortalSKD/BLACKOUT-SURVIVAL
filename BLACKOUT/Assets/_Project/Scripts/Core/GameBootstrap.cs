@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Blackout.Resources;
 
 namespace Blackout.Core
 {
@@ -12,6 +13,7 @@ namespace Blackout.Core
         private IEventBus _eventBus;
         private IGameStateMachine _stateMachine;
         private ITimeOfDayService _timeOfDayService;
+        private IResourceService _resourceService;
 
         private void Awake()
         {
@@ -27,6 +29,7 @@ namespace Blackout.Core
             _eventBus = new EventBus();
             _stateMachine = new GameStateMachine();
             _timeOfDayService = new TimeOfDayService();
+            _resourceService = new ResourceService(_eventBus);
             _timeOfDayService.SetDayLength(_defaultDayLength);
 
             // Register the ServiceLocator itself first so other services can resolve it
@@ -38,6 +41,7 @@ namespace Blackout.Core
             _serviceLocator.Register(_eventBus);
             _serviceLocator.Register(_stateMachine);
             _serviceLocator.Register(_timeOfDayService);
+            _serviceLocator.Register(_resourceService);
         }
 
         private void InitializeStateMachine()
