@@ -12,70 +12,38 @@
 - ☑ Pin packages (URP, Cinemachine 3, Input System, AI Navigation, Test Framework)
 - ☑ Folder structure under `Assets/_Project/` (Scripts per module, Data, Prefabs, Scenes)
 - ◐ URP mobile settings: ASTC textures, forward+, disabled HDR extras, mobile shadow config —
-  *URP asset currently on stock defaults (Forward, HDR on); settings pass still pending; see M1 note*
+  *Mobile HDR off and shadow distance 45. ASTC and device profiling pending*
 - ☑ `GameBootstrap` + service locator + event bus + game state machine skeleton
 - ☑ `Boot` scene (empty by design) + `Shelter` scene, built and wired batch-mode via
   `Blackout.EditorTools.SceneBuilder.BuildScenes`; both registered in Build Settings
 - ☑ Version-controlled `.gitignore` verified against first Unity commit
 
 **Exit criteria:** Unity project opens clean, empty boot flow runs, no warnings, first commit green.
-*Compile-verified in batch mode 2026-12-17 (0 errors, 0 warnings). Boot→Shelter load chain not yet
-played in-editor; scene build scripts are tested, on-device play test pending.*
+*Compile-verified in batch mode 2026-12-17 (0 errors, 0 warnings). The current Boot → MainMenu → Shelter flow is covered by WardJourney. Device run pending.*
 
-## M1 — First playable: walk, look, touch (current)
-**Goal:** a survivor walks around a greybox district on a phone, under a day/night sky.
+## M1 — First playable
 
-- ◐ Cinemachine isometric rig: pan, pinch-zoom, tap-to-move — *rig, pan and zoom wired in
-  Shelter scene; tap-to-move through `PlayerInputAdapter` wired; in-editor play test pending*
-- ☑ Input System touch + mouse abstraction (future Windows support) — *Pan/Zoom/MousePosition/
-  TouchPosition actions added to `InputSystem_Actions.inputactions`; batch-verified*
-- ◐ Player survivor: NavMesh movement, interaction detector, greybox model — *capsule + NavMeshAgent
-  on baked NavMesh; greybox model pending*
-- ◐ One greybox district scene (blocking geometry, NavMesh, 3 scavenge nodes) — *flat 60×60 ground,
-  3 nodes, NavMesh baked and persisted (`Scenes/Shelter/NavMesh-Ground.asset`); blocking geometry pending*
-- ◐ Day/night cycle v1: rotating sun, ambient colour ramp, one light — *`DayNightCycle` on Sun wired
-  to `TimeOfDayService`; defaults self-configure at runtime; not yet observed in play*
-- ☐ Interaction: search a scavenge node → pickup popup → item into inventory *(blocked on inventory module)*
-- ☐ Basic HUD: day counter, resource ticker — *canvas + `HudPresenter` wired, text fields left null
-  (all null-guarded); visible UI elements pending*
-
-**Exit criteria:** 60 fps on a mid-range phone; a full minute of wandering feels good.
+- ◐ Boot, MainMenu and Shelter registered. Cinemachine follow, click or tap routes, drag, pinch, keyboard and wheel are wired. The editor journey verifies scene transitions and agent travel via the HUD.
+- ◐ The existing NavMesh, six sites, carved obstacles, day and night lighting, resource strip and moving player are integrated. A physical touch and sustained frame rate pass remains outstanding.
 
 ## M2 — Economy core
-**Goal:** the resource/gameplay spine works end to end.
 
-- ☐ Resource stockpile service (fuel, scrap, food, medicine, components) with validation + events
-- ☐ Inventory module: ItemDefinitions (SO), stacks, transfer logic
-- ☐ Loot tables (SO) wired to scavenge nodes
-- ☐ Survival needs v1: hunger/warmth drain over days, effects at zero
-- ☐ Save/load v1: versioned JSON, validation pipeline, `.bak` rotation
-- ☐ EditMode tests: inventory, resources, save validation (security-relevant = mandatory)
+- ☑ Resource caps, overflow protection, validation and events for seven resource kinds.
+- ☑ Stack capacity, item definitions, transfer logic, seeded loot, timed searches and depletion.
+- ☑ Food, warmth and water needs, recovery, health and daily clock integration.
+- ☑ Canonical JSON v1, bounds checks, CRC32, verified temporary writes, backup rotation and fallback. EditMode includes a three-day simulation and reload. PlayMode verifies a return through the title.
+- ◐ Exit gate still requires a real device, an OS-level close and a mid-day resume under device storage conditions.
 
-**Exit criteria:** play 3 in-game days, close app mid-day, reload — state is consistent and validated.
+## M3 — Shelter and power
 
-## M3 — Shelter & power
-**Goal:** the flagship loop — build, power, survive the night.
+- ◐ Seven fixed-position improvements including bunks, generator, radio, clinic, workshop, wall and lockers. Free grid placement remains planned.
+- ◐ Fuel, battery, priority, load shedding, generator wear, repairs, light and night effects are wired. A numerical raid at 22:00 consumes ammunition and can cost food and health.
+- ◐ An editor journey covers the first night, home deposit, building and lighting. Device balance and performance remain open.
 
-- ☐ Grid placement system + build menu (uGUI)
-- ☐ 4 greybox buildings: generator, storage, bed, floodlight
-- ☐ Power simulation v1: generator → storage → consumers, load shedding, fuel burn
-- ☐ Day/night interaction: floodlights consume power; darkness penalties at night
-- ☐ Raider night raid v1 (simple wave, number-based combat)
-- ☐ Power board UI: live generation vs. load
+## M4 — People and story
 
-**Exit criteria:** a full day cycle: scavenge fuel by day, budget power at night, survive a raid.
-
-## M4 — People & narrative
-**Goal:** it becomes a story about survivors, not systems.
-
-- ☐ Survivor recruitment (radio building → recruits arrive)
-- ☐ Survivor agents: needs-driven assignment AI (work/rest/eat)
-- ☐ Expedition party model: send 1–4 survivors, control leader directly
-- ☐ Missions module + first story chapter (3 data slates, 1 landmark)
-- ☐ Audio v1: ambience states (day/night/storm), core SFX bank
-- ☐ Morale system v1
-
-**Exit criteria:** recruit two survivors, assign roles, complete first story chapter.
+- ◐ Relay Ward has eight beats, five records, a character side objective, an ambulance decision and three outcome texts. Ivo and Nila can join. The player assigns a shared duty.
+- ◐ Day/night ambience, motor sound and confirmation pulse are synthesized. Authored recordings, a full expedition roster, independent NPC simulation and further environments remain planned.
 
 ## M5 — Production & polish
 **Goal:** looks and feels like the box art.

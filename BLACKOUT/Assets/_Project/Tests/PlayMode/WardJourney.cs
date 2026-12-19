@@ -1,0 +1,137 @@
+using System.Collections;
+using System.IO;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using Blackout.World;
+using Blackout.UI;
+using Blackout.Player;
+using Blackout.Resources;
+using Blackout.Shelter;
+using Blackout.Power;
+using Object = UnityEngine.Object;
+
+namespace Blackout.Tests
+{
+    public sealed class WardJourney
+    {
+        private static IEnumerator WaitFor(string scene)
+        {
+            for(int frame=0;frame<600 && SceneManager.GetActiveScene().name!=scene;frame++) yield return null;
+            Assert.AreEqual(scene,SceneManager.GetActiveScene().name);
+            for(int frame=0;frame<12;frame++) yield return null;
+        }
+        private static void Capture(string name)
+        {
+#if UNITY_EDITOR
+            if (SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Null || !Application.isBatchMode) return;
+            var cam=Camera.main;
+            var hud=Object.FindAnyObjectByType<Canvas>();
+            var buffer=RenderTexture.GetTemporary(1280,720,24);
+            var old=RenderTexture.active;
+            cam.targetTexture=buffer;
+            hud.renderMode=RenderMode.ScreenSpaceCamera;
+            hud.worldCamera=cam;
+            hud.planeDistance=1;
+            Canvas.ForceUpdateCanvases();
+            cam.Render();
+            RenderTexture.active=buffer;
+            var image=new Texture2D(1280,720,TextureFormat.RGB24,false);
+            image.ReadPixels(new Rect(0,0,1280,720),0,0);
+            image.Apply();
+            Directory.CreateDirectory("Builds/Checks");
+            File.WriteAllBytes("Builds/Checks/"+name+".png",image.EncodeToPNG());
+            Object.Destroy(image);
+            hud.renderMode=RenderMode.ScreenSpaceOverlay;
+            cam.targetTexture=null;
+            RenderTexture.active=old;
+            RenderTexture.ReleaseTemporary(buffer);
+#endif
+        }
+        private static void Click(string name)
+        {
+            var button = GameObject.Find(name)?.GetComponent<Button>();
+            Assert.IsNotNull(button,name);
+            Assert.IsTrue(button.interactable,name);
+            ExecuteEvents.Execute(button.gameObject,new PointerEventData(EventSystem.current),ExecuteEvents.pointerClickHandler);
+        }
+        [UnityTest]
+        public IEnumerator BootToPowerAndResume()
+        {
+            yield return SceneManager.LoadSceneAsync("Boot");
+            yield return WaitFor("MainMenu");
+            Assert.AreEqual(1,Object.FindObjectsByType<GameBootstrap>().Length);
+            var app=Object.FindAnyObjectByType<GameBootstrap>();
+            Assert.IsNotNull(Object.FindAnyObjectByType<MainMenu>());
+            Capture("Title");
+            app.Begin(null);
+            yield return WaitFor("Shelter");
+            var hud=Object.FindAnyObjectByType<HudPresenter>();
+            var sites=Object.FindObjectsByType<ScavengeNode>();
+            var player=Object.FindAnyObjectByType<PlayerController>();
+            Assert.AreEqual(6,sites.Length);
+            var run=app.Run;
+            var projected=Camera.main.WorldToViewportPoint(player.transform.position);
+            Assert.Greater(projected.z,1);
+            Assert.AreEqual(.5f,projected.x,.06f);
+            Assert.AreEqual(.5f,projected.y,.06f);
+            Capture("District");
+            Time.timeScale=4;
+            foreach(int index in new[]{0,0,2,-1})
+            {
+                var site=System.Array.Find(sites,s=>s.site==index);
+                int before=site.Remaining;
+                if (index==0 && before==2)
+                {
+                    Click("ROUTES");
+                    yield return null;
+                    Capture("Routes");
+                    Click("DEPOT   2");
+                }
+                else hud.Visit(site);
+                float until = Time.time + 14;
+                while (Time.time < until && (site.Home ? run.Pack.UsedSlots>0 : before==site.Remaining)) yield return null;
+                if (site.Home) Assert.AreEqual(0,run.Pack.UsedSlots,"Home delivery");
+                else Assert.Less(site.Remaining,before,"Route to "+site.title+" at "+player.transform.position);
+            }
+            Time.timeScale=1;
+            Click("SHELTER");
+            yield return null;
+            Click("REST UNTIL DAWN");
+            Assert.AreEqual(1,run.State.day);
+            Click("SHELTER");
+            yield return null;
+            Click("Bunks     3 M   0 E");
+            yield return null;
+            Click("Generator     4 M   2 E");
+            yield return null;
+            Click("CLOSE");
+            run.Advance(350);
+            Click("POWER");
+            yield return null;
+            Click("START GENERATOR");
+            yield return null;
+            Capture("Board");
+            Click("CLOSE");
+            Assert.True(run.Grid.Lit(Circuit.Lights));
+            yield return null;
+            yield return null;
+            Assert.True(player.GetComponent<DistrictView>().lightsOn.activeInHierarchy);
+            Capture("Power");
+            int fuel=run.Stock.GetAmount(ResourceType.Fuel);
+            app.Menu();
+            yield return WaitFor("MainMenu");
+            Assert.IsNotNull(app.Saves.Load());
+            app.Begin(app.Saves.Load());
+            yield return WaitFor("Shelter");
+            Assert.AreEqual(fuel,app.Run.Stock.GetAmount(ResourceType.Fuel));
+            Assert.AreEqual(1,app.Run.State.day);
+            Assert.True(app.Run.State.Has(Room.Generator));
+            Assert.AreEqual(1,Object.FindObjectsByType<GameBootstrap>().Length);
+        }
+        [TearDown] public void RestoreTime() => Time.timeScale=1;
+    }
+}

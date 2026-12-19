@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0d167f8958372644bba9201870d8014, type: 3}
+  m_Name: Cache1
+  m_EditorClassIdentifier: Blackout.Economy::Blackout.Core.LootTable
+  entries:
+  - item: {fileID: 11400000, guid: a9de578f197a0ea4497628137e0cf5c4, type: 2}
+    chance: 100
+    min: 4
+    max: 6
+  - item: {fileID: 11400000, guid: 6dd4a3a0c4aae9a418b566dfe3f4994d, type: 2}
+    chance: 100
+    min: 2
+    max: 3
+  - item: {fileID: 11400000, guid: d2bf318084783b34ca5f22309e4a95fc, type: 2}
+    chance: 80
+    min: 2
+    max: 3
+  seed: 4901
+  timeCostSeconds: 12

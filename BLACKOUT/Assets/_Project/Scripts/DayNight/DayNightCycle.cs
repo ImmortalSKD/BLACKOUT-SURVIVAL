@@ -84,12 +84,13 @@ namespace Blackout.DayNight
 
             if (_fogColorGradient != null)
             {
-                RenderSettings.fogColor = _fogColorGradient.Evaluate(timeOfDay01);
+                RenderSettings.fogColor = Color.Lerp(new Color(.035f,.08f,.14f),new Color(.63f,.59f,.52f),
+                    Mathf.Clamp01(Mathf.Sin((timeOfDay01 - 0.25f) * Mathf.PI * 2) * 3f));
             }
 
             if (_fogDensityCurve != null)
             {
-                RenderSettings.fogDensity = 0.006f;
+                RenderSettings.fogDensity = 0.0045f;
             }
         }
 

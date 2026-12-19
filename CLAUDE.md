@@ -7,13 +7,13 @@ global electricity collapse. Unity 6, C#, URP. Target: Android first, Windows-ca
 
 ## Project facts
 
-- **Engine:** Unity 6 (URP), C#, Cinemachine 3, Unity Input System, AI Navigation (NavMesh), Unity UI (uGUI).
+- **Engine:** Unity 6 (URP), C#, Cinemachine 6.7.0 (CM3 API), Unity Input System, AI Navigation (NavMesh), Unity UI (uGUI).
 - **Platform:** Android first. Every system must stay phone-viable: low draw calls, object pooling, no per-frame allocations in hot paths, texture/memory budgets, offline-capable core loop.
 - **Assets:** Blender for 3D. Keep sources in `Assets/_Project/Art/Source/` only if small; large `.blend` sources stay out of git.
 - **Monetisation:** Google AdMob (rewarded ads) for the future Android build — designed in, wired last, server-validated.
 - **Repository layout:** the Unity project lives in the `BLACKOUT/` subfolder (`Assets/`,
   `ProjectSettings/`, `Packages/` under `BLACKOUT/`). Approved direction: single Git repository
-  (option 1c) — see Documentation/REPO_MIGRATION_PLAN.md for the pending migration.
+  (option 1c) — see Documentation/REPO_MIGRATION_PLAN.md for the executed migration.
 
 ## Repository layout
 
@@ -52,20 +52,10 @@ Backups/           # Local only — gitignored
 ## Current status (update this section as milestones complete)
 
 - [x] Repository initialised, documentation complete (see Documentation/)
-- [x] M0: Unity 6 project created and compiling clean (batch-mode compile verified 2026-12-17,
-  commit 3b95524). Project lives at `BLACKOUT/` subfolder, not repo root (single-repo
-  consolidation executed 2026-12-16, option 1c; see
-  Documentation/REPO_MIGRATION_PLAN.md for the executed plan). Packages pinned (Unity 6000.7.0f1:
-  URP 17.7.0, Input System 6.7.0, Cinemachine 6.7.0 (CM3 API — namespace `Unity.Cinemachine`),
-  AI Navigation 2.0.17, uGUI/TMP 2.7.0, Test Framework 1.9.0).
-  `Assets/_Project/` folder structure in place. Template cruft (TutorialInfo/, Readme.asset)
-  still present — deletion pending approval. First playable scenes built and wired in batch
-  mode via `Blackout.EditorTools.SceneBuilder.BuildScenes` (2026-12-17): Boot.unity + Shelter.unity
-  (ground, player, camera rig, sun, scavenge nodes, HUD canvas, baked + persisted NavMesh),
-  registered in EditorBuildSettings. Scenes are compile/wiring-verified but not yet played in-editor.
-- [ ] M1: first playable — camera, movement, interaction (in progress — scene foundation
-  built; input actions extended; in-editor play test of Boot→Shelter pending)
-- [ ] M2+: see Documentation/DEVELOPMENT_ROADMAP.md
+- [x] M0 foundation at BLACKOUT/ with Unity 6000.7.0f1 and unchanged package pins.
+- [x] Editor journey through Boot, MainMenu, Shelter, delivery, bed, generator, title and reload.
+- [ ] Device milestones M1–M4 remain open. See Documentation/DEVELOPMENT_ROADMAP.md and AI_COORDINATION/reports/ASTRA_TESTING_STATUS.md.
+- The current materials live under Assets/_Project/Data/Art. Existing scenes are authored assets. Never run the historical foundation builder on top of them.
 
 ## Session workflow
 

@@ -13,14 +13,23 @@ namespace Blackout.UI
         private SavePayload current;
         private Text status;
         private Vector3 origin;
+        private Texture2D gradient;
+        private void OnDestroy() { if (gradient) Destroy(gradient); }
 
         private void Start()
         {
             origin = skyline.position;
             app = ServiceLocator.Instance.Resolve<GameBootstrap>();
             current = app.Saves.Load();
-            for (int i = 0; i < 30; i++)
-                Box(root,-1000+i*56,-500,57,1750,new Color(.018f,.04f,.065f,Mathf.Clamp01((30-i)*.067f)));
+            var shade = Rect(root,"Shadow",-750,-610,1610,1940).gameObject.AddComponent<RawImage>();
+            var ramp = new Texture2D(128,1,TextureFormat.RGBA32,false);
+            ramp.wrapMode = TextureWrapMode.Clamp;
+            for (int i = 0; i < 128; i++) ramp.SetPixel(i,0,new Color(.012f,.031f,.045f,
+                Mathf.SmoothStep(.94f,0,Mathf.InverseLerp(52,126,i))));
+            ramp.Apply();
+            shade.texture = ramp;
+            shade.raycastTarget = false;
+            gradient = ramp;
             Box(root,76,80,45,5,Gold);
             Label(root,"S U R V I V A L    /    S T R A T E G Y",136,68,440,28,16,Gold,true);
             Label(root,"BLACKOUT",69,95,710,126,110,null,true);

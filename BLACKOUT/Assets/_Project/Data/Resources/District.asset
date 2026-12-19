@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4ffdcfdae0733e458e6f8fc07e73dea, type: 3}
+  m_Name: District
+  m_EditorClassIdentifier: Blackout.Data::Blackout.Core.SurvivalTuning
+  daySeconds: 600
+  dailyFoodConsumption: 2
+  dailyFuelConsumption: 1
+  dailyWaterConsumption: 2
+  packSlots: 12
+  items:
+  - {fileID: 11400000, guid: aebc94ca0212221429a34a22ac34730a, type: 2}
+  - {fileID: 11400000, guid: d2bf318084783b34ca5f22309e4a95fc, type: 2}
+  - {fileID: 11400000, guid: a9de578f197a0ea4497628137e0cf5c4, type: 2}
+  - {fileID: 11400000, guid: 8177e9e27a5fa1f40aa303ac1b1fa374, type: 2}
+  - {fileID: 11400000, guid: 51b6b4a704b2feb428abcdc247e07dd6, type: 2}
+  - {fileID: 11400000, guid: 6dd4a3a0c4aae9a418b566dfe3f4994d, type: 2}
+  - {fileID: 11400000, guid: f74bfa6d80bb7f447a0d4655dca2981d, type: 2}

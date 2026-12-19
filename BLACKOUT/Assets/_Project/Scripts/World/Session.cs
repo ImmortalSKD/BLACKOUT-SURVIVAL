@@ -189,6 +189,12 @@ namespace Blackout.World
         public void SwitchPower()
         {
             if (State.running) { State.running = false; Tell("Stopped. Circuits hold until the hour."); return; }
+            if (State.output != 0 && State.battery > 0 && State.chargeHours == 1)
+            {
+                State.running = true;
+                Tell("Resumed. Current allocation held.");
+                return;
+            }
             if (!Grid.Start()) { Tell("Check generator, fuel and wear."); return; }
             Grid.Dispatch(true);
             Tell("Line live. Route priority on the board.");

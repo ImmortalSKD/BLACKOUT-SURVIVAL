@@ -23,3 +23,10 @@
 - **Audit 2 — at M2 exit:** save pipeline + resource service code review against policy §2/§3; negative tests present and red-without-fix.
 - **Audit 3 — at M5:** AdMob integration review against policy §4 + THREAT_MODEL §3.3; manifest permission diff; test-ID default check.
 - **Ongoing:** every new package → one-line reason + audit note.
+
+## 2026-12-19 | Relay Ward implementation review
+
+- Entry review found no tracked Library, Temp, log, keystore, key or environment files by filename. Manifest and package lock stayed unchanged. The graph of eight project and test assemblies passed a cycle and missing-project-reference check.
+- The item store now rejects invalid IDs, negative capacity, capacity below occupancy and whole additions that cannot fit. Tests include integer overflow, invalid enum values, slot overflow and failed transfers. Stock levels change through ResourceService.
+- Save tests cover canonical v1 payloads, CRC mismatch, absent keys, unsupported version, negative values, invalid floating point input, truncation, large files, recovery and preservation of the last valid backup. The reader has a 32 KiB limit. Player-facing saves use a separate location from editor batch runs. No ad or external reward path exists.
+- Remaining verification includes Android process interruption during write, cross-platform replace semantics, malformed nested input robustness, OS backup behavior, an independent red-without-fix review and release signing. Release certification remains open.

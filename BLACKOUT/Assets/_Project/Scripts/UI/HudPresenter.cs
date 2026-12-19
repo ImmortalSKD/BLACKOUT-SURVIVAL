@@ -21,6 +21,8 @@ namespace Blackout.UI
         private ScavengeNode[] sites;
         private ScavengeNode home;
         private Button[] pins;
+        private Vector2[] positions;
+        private RectTransform marker;
         private Text clock, goal, health, notice, msg, grid, pack;
         private Text[] stock;
         private Camera view;
@@ -37,6 +39,14 @@ namespace Blackout.UI
             Array.Sort(sites,(a,b)=>a.site.CompareTo(b.site));
             home = sites[0];
             pins = new Button[sites.Length];
+            positions = new Vector2[sites.Length];
+            marker = Rect(root,"Mara",0,0,0,0);
+            for(int k=0;k<2;k++)
+            {
+                var arm=Box(marker, k==0?-9:-1,0,11,5,Mint);
+                arm.pivot=new Vector2(.5f,.5f);
+                arm.localRotation=Quaternion.Euler(0,0,k==0?-32:32);
+            }
             for (int i=0;i<sites.Length;i++)
             {
                 var site = sites[i];
@@ -101,7 +111,7 @@ namespace Blackout.UI
             revision = run.Revision;
             goal.text = RelayStory.Goal(run.State.chapter);
             grid.text = (run.State.running ? "LIVE" : "OFF") + $"    /    CELL  {run.State.battery} of 6";
-            health.text = $"HP  {run.State.health}\nFAT  {run.State.fatigue}";
+            health.text = $"HP  {run.State.health}\nTired  {run.State.fatigue}";
             for (int i=0;i<7;i++) stock[i].text = run.Stock.GetAmount((ResourceType)i).ToString();
             pack.text = $"PACK   {run.Pack.UsedSlots}/{run.Pack.GetCapacity()}";
             for (int i=0;i<sites.Length;i++) pins[i].GetComponentInChildren<Text>().text=sites[i].InteractionPrompt;
@@ -109,12 +119,22 @@ namespace Blackout.UI
         private void LateUpdate()
         {
             if (!view || app.Busy) return;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(root,
+                view.WorldToScreenPoint(player.transform.position+Vector3.up*1.55f),null,out var focus);
+            marker.localPosition=focus;
             for (int i=0;i<sites.Length;i++)
             {
                 Vector3 pos = view.WorldToScreenPoint(sites[i].transform.position + Vector3.up * 1.65f);
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(root,pos,null,out var local);
                 var b = pins[i];
-                bool visible = Mathf.Abs(local.x)<549 && local.y > -230 && local.y<162 && !modal;
+                bool visible = Mathf.Abs(local.x)<571 && local.y > -230 && local.y<226 && !modal;
+                local.y = Mathf.Min(local.y,162);
+                if (Mathf.Abs(local.x-focus.x)<96 && local.y<focus.y+15 && local.y>focus.y-120)
+                    local.x=focus.x+(local.x>=focus.x ? 124 : -124);
+                for (int j=0;j<i;j++)
+                    if (pins[j].gameObject.activeSelf && Mathf.Abs(positions[j].x-local.x)<161 &&
+                        Mathf.Abs(positions[j].y-local.y)<52) local.y=positions[j].y-54;
+                positions[i]=local;
                 if (b.gameObject.activeSelf != visible) b.gameObject.SetActive(visible);
                 if (!visible) continue;
                 ((RectTransform)b.transform).localPosition = new Vector3(local.x-77,local.y+44,0);

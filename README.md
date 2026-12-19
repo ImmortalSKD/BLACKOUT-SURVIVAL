@@ -7,7 +7,7 @@
 > one of those bands: explore the dark, rebuild the light, and uncover what caused the Blackout.
 
 <p>
-  <em>Status: pre-production — architecture and documentation phase.</em>
+  <em>Relay Ward, a playable single-district Unity prototype.</em>
 </p>
 
 ## The game
@@ -37,7 +37,7 @@
 Documentation/    Game design, architecture, roadmap, security docs — start here
 Tools/            Build scripts and editor utilities
 Backups/          Local-only (gitignored)
-Assets/           Unity project (created at milestone M0 exit)
+BLACKOUT/         Unity project with Assets, Packages and ProjectSettings
 ```
 
 Key documents:
@@ -49,14 +49,12 @@ Key documents:
 
 ## Development status
 
-Pre-production. The current milestone is **M0 — Foundation**: standing up the Unity 6 project,
-package set, folder structure, and bootstrap code. See the
-[Roadmap](Documentation/DEVELOPMENT_ROADMAP.md) for what's next.
+Start with the [Relay Ward field guide](Documentation/RELAY_WARD.md). The first chapter includes exploration, shelter upgrades, a generator, supply decisions and branching radio outcomes. See the [roadmap](Documentation/DEVELOPMENT_ROADMAP.md) for remaining scope and the [validation record](AI_COORDINATION/reports/ASTRA_TESTING_STATUS.md) for test and device status.
 
 ## Contributing / working with the repo
 
 - Unity 6 LTS with Android Build Support modules.
-- Open the project at the repository root once it exists (M0).
+- Open the BLACKOUT subfolder in Unity 6000.7.0f1, then play Assets/_Project/Scenes/Boot.unity.
 - Commits are small and single-purpose; docs move with code.
 - Never commit secrets, keystores, or generated Unity folders — `.gitignore` handles the rest.
 
