@@ -152,8 +152,8 @@ namespace Blackout.Tests
             Assert.True(run.Grid.Lit(Circuit.Lights));
             Assert.AreEqual(1,run.State.battery);
         }
-        [TestCase(1)] [TestCase(2)]
-        public void ChapterCanFinish(int ending)
+        [TestCase(1,true)] [TestCase(1,false)] [TestCase(2,false)]
+        public void ChapterCanFinish(int ending,bool share)
         {
             run.Rest();
             run.Stock.Add(R.Scrap,20);
@@ -163,7 +163,8 @@ namespace Blackout.Tests
             Assert.False(run.Base.Build(Room.Radio));
             run.SwitchPower();
             Assert.True(run.Search.Collect(0,loot));
-            run.Answer(ending==1);
+            run.Answer(share);
+            Assert.AreEqual(share ? 2 : 1,run.State.crew);
             Assert.True(run.Search.Collect(4,loot));
             run.Finish(ending);
             Assert.AreEqual(7,run.State.chapter);

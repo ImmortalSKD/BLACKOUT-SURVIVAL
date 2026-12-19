@@ -4,7 +4,7 @@
         "Blackout.Core",
         "Blackout.World",
         "Blackout.Inventory",
-            "UnityEngine.UI",
+        "UnityEngine.UI",
         "Blackout.Data",
         "Blackout.Economy"
     ],

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          xmlns:tools="http://schemas.android.com/tools"
+          android:installLocation="preferExternal">
+    <!-- The single-player district works offline. Reassess with any future network SDK. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <supports-screens android:smallScreens="true"
+                      android:normalScreens="true"
+                      android:largeScreens="true"
+                      android:xlargeScreens="true"
+                      android:anyDensity="true" />
+    <application android:label="@string/app_name" android:icon="@mipmap/app_icon"
+                 android:allowBackup="false" />
+</manifest>

@@ -131,6 +131,49 @@ namespace Blackout.Tests
             Assert.AreEqual(1,app.Run.State.day);
             Assert.True(app.Run.State.Has(Room.Generator));
             Assert.AreEqual(1,Object.FindObjectsByType<GameBootstrap>().Length);
+            run=app.Run;
+            hud=Object.FindAnyObjectByType<HudPresenter>();
+            sites=Object.FindObjectsByType<ScavengeNode>();
+            Time.timeScale=3;
+            yield return Travel(hud,sites,0,run);
+            Assert.AreEqual(1,run.State.crew);
+            yield return Travel(hud,sites,-1,run);
+            Click("SHELTER");
+            yield return null;
+            Click("Radio     2 M   2 E");
+            yield return null;
+            Click("CLOSE");
+            run.Advance(26);
+            Assert.True(run.Grid.Lit(Circuit.Radio));
+            Click("LOG");
+            yield return null;
+            Click("SEND 2 FUEL");
+            yield return null;
+            Click("CLOSE");
+            Assert.AreEqual(2,run.State.crew);
+            yield return Travel(hud,sites,4,run);
+            Time.timeScale=1;
+            Assert.AreEqual(6,run.State.chapter);
+            Click("LOG");
+            yield return null;
+            Click("BROADCAST THE CODE");
+            yield return null;
+            Assert.AreEqual(7,run.State.chapter);
+            Assert.AreEqual(1,run.State.ending);
+            Capture("Outcome");
+            Assert.True(app.Save());
+            Assert.AreEqual(7,app.Saves.Load().chapter);
+        }
+
+        private static IEnumerator Travel(HudPresenter hud,ScavengeNode[] sites,int index,Session run)
+        {
+            var site=System.Array.Find(sites,s=>s.site==index);
+            int before=site.Remaining;
+            hud.Visit(site);
+            float until=Time.time+15;
+            while (Time.time<until && (site.Home ? run.Pack.UsedSlots>0 : before==site.Remaining)) yield return null;
+            if (site.Home) Assert.AreEqual(0,run.Pack.UsedSlots,"Return to home");
+            else Assert.Less(site.Remaining,before,"Visit "+site.title);
         }
         [TearDown] public void RestoreTime() => Time.timeScale=1;
     }

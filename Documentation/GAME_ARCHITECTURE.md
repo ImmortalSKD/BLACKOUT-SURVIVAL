@@ -157,6 +157,10 @@ plan (removing the nested `.git` Unity Hub created, moving `.gitattributes` to r
 - Texture budget: 2K max for hero assets, 512–1K for props, ASTC compression.
 - TextMeshPro: reuse font assets, avoid per-frame `SetText` on changing labels (use `SetVerticesDirty` only when value changes).
 
+### Android packaging
+
+The platform-specific launcher override belongs at Assets/Plugins/Android/LauncherManifest.xml. It disables system backup and removes the internet permission introduced by the generated Unity library manifest. This is a platform build file outside the gameplay folder. Reassess before adding an online service. The application ID is com.immortalskd.blackout.
+
 ## 10. Risks & mitigations
 
 | Risk | Mitigation |
