@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$Windows, [switch]$Android, [switch]$NoGraphics)
+param([switch]$Windows, [switch]$Android, [switch]$NoGraphics, [switch]$FullPrologue)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -35,6 +35,7 @@ function Invoke-BlackoutCheck {
 
 Invoke-BlackoutCheck -Label EditMode -Options '-nographics -buildTarget Win64' -Test
 $renderer = if ($NoGraphics) { '-nographics' } else { '-force-d3d11' }
+if ($FullPrologue) { $renderer += ' -fullPrologue' }
 Invoke-BlackoutCheck -Label PlayMode -Options $renderer -Test
 if ($Windows) {
     Invoke-BlackoutCheck -Label Windows -Options '-nographics -buildTarget Win64 -executeMethod Blackout.EditorTools.PlayerBuild.Windows'

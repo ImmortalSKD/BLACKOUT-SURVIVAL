@@ -57,9 +57,11 @@ Key documents:
 
 Start with the [Relay Ward field guide](Documentation/RELAY_WARD.md). The first chapter includes exploration, shelter upgrades, a generator, supply decisions and branching radio outcomes. See the [roadmap](Documentation/DEVELOPMENT_ROADMAP.md) for remaining scope and the [current validation record](AI_COORDINATION/BLACKOUT-ASTRA-PROGRESS.md) for test and device status.
 
+The [technical blueprint](Documentation/TECHNICAL_BLUEPRINT.md) separates playable content from designs for later milestones. The [0.2.0 release notes](Documentation/RELEASE_0.2.0.md) list test commands, package requirements and distribution gates.
+
 ## Verification
 
-From Windows PowerShell run `./Tools/Verify-Blackout.ps1` with the Unity project closed. The command runs EditMode and PlayMode and checks both XML summaries. The optional -Windows and -Android switches request player builds after testing. Android needs the Unity Android support module and access to the Gradle dependencies.
+From Windows PowerShell run `./Tools/Verify-Blackout.ps1` with the Unity project closed. The command runs EditMode and PlayMode and checks both XML summaries. The optional -FullPrologue switch exercises natural completion. The -Windows and -Android switches request player builds after testing. Android needs the Unity Android support module and access to the Gradle dependencies.
 
 ## Contributing / working with the repo
 

@@ -35,3 +35,18 @@ Final local suites passed 83 of 83 EditMode checks and the integrated PlayMode j
 ### Remaining milestones
 
 The first world expansion and the offline opening are playable. The eight further proposed districts, free placement, individual survivor routines, interactive weapon combat, online accounts, three-person co-op, PvP raids, online economy, ads and purchase verification have no production implementation. No phone was attached for Android tests. Measure startup, sustained performance, memory, heat, battery, input and audio on hardware before distribution. Production signing and public release approval remain open. No external services were provisioned.
+
+
+## Local validation · 20 December 2026
+
+Player source 3247fca. Unity 6000.7.0f1 on Windows. The second full playback check used the compatibility encode. The final suite then covered 83 EditMode tests and the campaign journey including all three camera views. Local logs have the prefixes astra-prologue-final, astra-final and astra-gradle-reference.
+
+| Check | Result |
+| --- | --- |
+| Windows archive | 216 entries, archive CRC and expected runtime files verified. The separately extracted x64 player entered Boot, played the movie and reached MainMenu. Its next launch went directly to MainMenu. Batch mode isolated the test marker. Neither player log showed a runtime exception. |
+| Android export | ARM64 IL2CPP, version 0.2.0, code 2. API 26 minimum and API 36 target. Unity export reported one warning. Gradle assembled the APK and AAB from local dependencies. The local packaging command excluded lintVitalRelease. Android lint remains an open release gate. |
+| Android APK | APK v2 signature verified, one test signer. Alignment check passed at 16 KB. The film is uncompressed in the APK. The merged manifest contains no Internet permission. |
+| Android bundle | Jar signature verified with a self-signed test certificate. Production signing, installation through generated splits and store validation remain pending. |
+| Content | ZIP integrity verified for all three packages. Movie bytes match source in all packages. Android metadata includes the bunker, roadside mesh, pump mission and opening timeline. The standalone movie decodes from start to end with both streams lasting 171 seconds. |
+
+These are local test candidates. No GitHub Release or storefront deployment was made. See the [release checklist](../Documentation/RELEASE_0.2.0.md) and the [technical blueprint](../Documentation/TECHNICAL_BLUEPRINT.md).
