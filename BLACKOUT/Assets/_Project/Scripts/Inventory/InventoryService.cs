@@ -4,128 +4,129 @@ using Blackout.Core;
 
 namespace Blackout.Inventory
 {
+    // Capacity counts slots. Equal items always pack into full stacks followed by one partial stack.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public sealed class InventoryService : IInventoryService
     {
         private readonly Dictionary<ItemId, int> _counts = new();
-        private readonly int _initialCapacity;
-        private int _capacity;
-        private readonly object _lock = new();
+        private readonly Dictionary<ItemId, int> _limits = new();
         private readonly IEventBus _eventBus;
+        private readonly object _lock = new();
+        private int _capacity, _used;
 
         public event Action<InventoryChangedEvent> OnChanged;
-
         public InventoryService(int initialCapacity = 100, IEventBus eventBus = null)
         {
-            _initialCapacity = initialCapacity;
-            _capacity = initialCapacity;
             _eventBus = eventBus;
+            SetCapacity(initialCapacity);
         }
 
-        public int GetCount(ItemId itemId)
-        {
-            if (itemId == null) throw new ArgumentNullException(nameof(itemId));
-            lock (_lock)
-            {
-                return _counts.TryGetValue(itemId, out var count) ? count : 0;
-            }
-        }
-
-        public int GetCapacity()
-        {
-            lock (_lock)
-            {
-                return _capacity;
-            }
-        }
-
+        public int UsedSlots { get { lock (_lock) return _used; } }
+        public int GetCapacity() { lock (_lock) return _capacity; }
         public void SetCapacity(int capacity)
         {
-            if (capacity < 0) throw new ArgumentOutOfRangeException(nameof(capacity), "Capacity cannot be negative.");
             lock (_lock)
             {
+                if (capacity < _used) throw new ArgumentOutOfRangeException(nameof(capacity));
                 _capacity = capacity;
             }
         }
 
-        public bool CanAfford(ItemId itemId, int quantity)
+        public void Define(ItemId id, int stack)
         {
-            if (itemId == null) throw new ArgumentNullException(nameof(itemId));
-            if (quantity < 0) return false;
-            if (quantity == 0) return true;
+            Check(id);
             lock (_lock)
             {
-                return GetCountUnsafe(itemId) >= quantity;
+                if (stack < 1) throw new ArgumentOutOfRangeException(nameof(stack));
+                if (_counts.ContainsKey(id)) throw new InvalidOperationException("Item already in use");
+                _limits[id] = stack;
             }
         }
 
-        public void Add(ItemId itemId, int quantity, string reason = null)
+        private static void Check(ItemId id)
         {
-            if (itemId == null) throw new ArgumentNullException(nameof(itemId));
-            if (quantity <= 0) return; // no-op: non-positive quantity, no state change, no event
-
+            if (string.IsNullOrWhiteSpace(id.Value)) throw new ArgumentException("Invalid item id");
+        }
+        private int Limit(ItemId id) => _limits.TryGetValue(id, out var n) ? n : 1;
+        private int Slots(ItemId id, int count) => count == 0 ? 0 : 1 + (count - 1) / Limit(id);
+        public int GetCount(ItemId id)
+        {
+            Check(id);
+            lock (_lock) return _counts.TryGetValue(id, out var n) ? n : 0;
+        }
+        public int StackSize(ItemId id, int index)
+        {
             lock (_lock)
             {
-                int currentCapacity = _capacity;
-                int currentCount = GetCountUnsafe(itemId);
-
-                // Check if at capacity (total stack slots) - no-op if already full
-                int totalSlots = 0;
-                foreach (var kvp in _counts)
-                {
-                    totalSlots += kvp.Value;
-                }
-
-                if (totalSlots >= currentCapacity)
-                    return; // no-op: at capacity, no state change, no event
-
-                // Calculate how much we can add
-                int spaceAvailable = currentCapacity - totalSlots;
-                int amountToAdd = Math.Min(quantity, spaceAvailable);
-
-                if (amountToAdd <= 0)
-                    return; // no-op: no space available
-
-                int oldCount = currentCount;
-                int newCount = currentCount + amountToAdd;
-                _counts[itemId] = newCount;
-
-                FireEvent(itemId, oldCount, newCount, reason);
+                int n = GetCount(id);
+                if (index < 0 || index >= Slots(id, n)) return 0;
+                return Math.Min(Limit(id), n - index * Limit(id));
             }
         }
 
-        public bool TryRemove(ItemId itemId, int quantity, string reason = null)
+        public bool CanAfford(ItemId id, int quantity) => quantity >= 0 && GetCount(id) >= quantity;
+        public bool CanFit(ItemId id, int quantity)
         {
-            if (itemId == null) throw new ArgumentNullException(nameof(itemId));
-            if (quantity <= 0) return false; // no-op: non-positive quantity, no state change, no event
-
             lock (_lock)
             {
-                int currentCount = GetCountUnsafe(itemId);
-
-                if (currentCount < quantity)
-                    return false; // no-op: insufficient funds, no state change, no event
-
-                int oldCount = currentCount;
-                int newCount = currentCount - quantity;
-
-                if (newCount == 0)
-                    _counts.Remove(itemId);
-                else
-                    _counts[itemId] = newCount;
-
-                FireEvent(itemId, oldCount, newCount, reason);
-                return true;
+                int old = GetCount(id);
+                return quantity > 0 && quantity <= int.MaxValue - old &&
+                    Slots(id, old + quantity) - Slots(id, old) <= _capacity - _used;
             }
         }
 
-        private int GetCountUnsafe(ItemId itemId)
+        private InventoryChangedEvent Set(ItemId id, int count, string reason)
         {
-            return _counts.TryGetValue(itemId, out var count) ? count : 0;
+            int old = GetCount(id);
+            _used += Slots(id, count) - Slots(id, old);
+            if (count == 0) _counts.Remove(id);
+            else _counts[id] = count;
+            return new InventoryChangedEvent(id, old, count, reason);
         }
 
-        private void FireEvent(ItemId itemId, int oldQuantity, int newQuantity, string reason)
+        public void Add(ItemId id, int quantity, string reason = null)
         {
-            var evt = new InventoryChangedEvent(itemId, oldQuantity, newQuantity, reason);
+            InventoryChangedEvent change;
+            lock (_lock)
+            {
+                if (!CanFit(id, quantity)) return;
+                change = Set(id, GetCount(id) + quantity, reason);
+            }
+            FireEvent(change);
+        }
+        public bool TryRemove(ItemId id, int quantity, string reason = null)
+        {
+            InventoryChangedEvent change;
+            lock (_lock)
+            {
+                if (quantity <= 0 || !CanAfford(id, quantity)) return false;
+                change = Set(id, GetCount(id) - quantity, reason);
+            }
+            FireEvent(change);
+            return true;
+        }
+
+        // Serialize paired locks so opposite transfers cannot deadlock. Notify after both mutations.
+        private static readonly object Transfers = new();
+        public bool TransferTo(InventoryService other, ItemId id, int quantity)
+        {
+            if (other == null || other == this || quantity <= 0) return false;
+            InventoryChangedEvent loss, gain;
+            lock (Transfers)
+            lock (_lock)
+            lock (other._lock)
+            {
+                if (!CanAfford(id, quantity) || !other.CanFit(id, quantity)) return false;
+                loss = Set(id, GetCount(id) - quantity, "transfer");
+                gain = other.Set(id, other.GetCount(id) + quantity, "transfer");
+            }
+            FireEvent(loss);
+            other.FireEvent(gain);
+            return true;
+        }
+
+        private void FireEvent(InventoryChangedEvent evt)
+        {
             OnChanged?.Invoke(evt);
             _eventBus?.Publish(in evt);
         }

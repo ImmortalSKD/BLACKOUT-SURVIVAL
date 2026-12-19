@@ -37,7 +37,7 @@ namespace Blackout.Player
             {
                 float distance = _agent.remainingDistance;
 
-                if (distance <= _stoppingDistance)
+                if (distance <= _stoppingDistance + 0.12f)
                 {
                     OnDestinationReached?.Invoke();
                     _hasDestination = false;
@@ -53,7 +53,7 @@ namespace Blackout.Player
 
         public void SetDestination(Vector3 worldPosition)
         {
-            if (_agent == null) return;
+            if (_agent == null || !_agent.isOnNavMesh) return;
 
             if (NavMesh.SamplePosition(worldPosition, out var hit, 2f, NavMesh.AllAreas))
             {
@@ -70,7 +70,7 @@ namespace Blackout.Player
 
         public void SetDestinationWithInteraction(Vector3 worldPosition, IInteractable interactable)
         {
-            if (_agent == null) return;
+            if (_agent == null || !_agent.isOnNavMesh) return;
 
             if (NavMesh.SamplePosition(worldPosition, out var hit, 2f, NavMesh.AllAreas))
             {

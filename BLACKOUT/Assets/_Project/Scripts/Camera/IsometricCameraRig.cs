@@ -103,7 +103,7 @@ namespace Blackout.CameraRig
                 if (_panIdleTimer >= _followResumeDelay && _followTarget != null)
                 {
                     _followSuspended = false;
-                    _targetPosition = _followTarget.position + _followOffset;
+                    _targetPosition = _followTarget.position + _followOffset - transform.forward * 38f;
                 }
                 else
                 {
@@ -113,7 +113,7 @@ namespace Blackout.CameraRig
             }
             else if (_followTarget != null)
             {
-                _targetPosition = _followTarget.position + _followOffset;
+                _targetPosition = _followTarget.position + _followOffset - transform.forward * 38f;
                 transform.position = Vector3.SmoothDamp(
                     transform.position, _targetPosition, ref _velocity, _followDamping);
             }
@@ -146,7 +146,12 @@ namespace Blackout.CameraRig
             panDirection = transform.rotation * panDirection;
             panDirection.y = 0f;
 
-            _targetPosition += panDirection * _panSpeed * Time.deltaTime;
+            _panIdleTimer = 0f;
+            _targetPosition -= panDirection * (_panSpeed * 0.1f);
+            var center = _targetPosition + transform.forward * 38f;
+            center.x = Mathf.Clamp(center.x,-24,24);
+            center.z = Mathf.Clamp(center.z,-24,24);
+            _targetPosition = center - transform.forward * 38f;
         }
 
         public void Zoom(float delta)
@@ -155,7 +160,7 @@ namespace Blackout.CameraRig
                 return;
 
             _targetOrthographicSize = Mathf.Clamp(
-                _targetOrthographicSize - delta * _zoomSpeed,
+                _targetOrthographicSize - Mathf.Clamp(delta,-0.35f,0.35f) * _zoomSpeed,
                 _minOrthographicSize,
                 _maxOrthographicSize
             );
@@ -180,7 +185,7 @@ namespace Blackout.CameraRig
         {
             if (_followTarget != null)
             {
-                _targetPosition = _followTarget.position + _followOffset;
+                _targetPosition = _followTarget.position + _followOffset - transform.forward * 38f;
                 transform.position = _targetPosition;
                 _velocity = Vector3.zero;
                 _followSuspended = false;

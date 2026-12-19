@@ -1,7 +1,9 @@
 {
     "name": "Blackout.Economy",
     "references": [
-        "Blackout.Core"
+        "Blackout.Core",
+        "Blackout.Inventory",
+        "Blackout.Data"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

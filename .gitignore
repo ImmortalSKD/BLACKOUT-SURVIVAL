@@ -95,3 +95,9 @@ secrets.txt
 # Local backups stay out of version control
 Backups/*
 !Backups/.gitkeep
+
+# Historical coordination notes, test output and runtime locks remain local
+/AI_COORDINATION/reports/logs/
+/AI_COORDINATION/locks/
+/BLACKOUT/Assets/_Project/Tests/**/test-results.xml*
+/BLACKOUT/AI_COORDINATION/

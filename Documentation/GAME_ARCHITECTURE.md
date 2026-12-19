@@ -35,7 +35,11 @@ Three-tier lifetime:
 - **Session systems** (reset on new game / load): world state, survivor roster, shelter grid.
 - **Transient entities** (pooled): scavenging effects, projectiles, UI popups.
 
-Scene flow: `Boot` scene → instantiates persistent services → loads `Shelter` scene → districts load additively during expeditions (later).
+Current scene flow uses Boot → MainMenu → Shelter, with single-scene transitions and one DontDestroyOnLoad GameBootstrap in Blackout.World. The sceneLoaded callback prepares services before client Start methods. GameBootstrap keeps the save provider, bus and state machine across runs. Session owns the clock, pack, stockpile, daily needs, grid, shelter and exploration. Ending a run disposes subscriptions. The menu can start a fresh session or load the current or previous valid record.
+
+The assembly graph is Core ← Inventory ← Data ← Economy, with World composing all four. Assembly references route the UI, SaveLoad, Audio, Missions, Power, SurvivorAI and Shelter directories into World. Lower assemblies do not reference World. Survival is in Core. The IDs of the original five resources remain stable. Water and ammunition extend the enum. Scrap is displayed as metal and components as electronics.
+
+The pack counts slots, compacts same-item stacks, and rejects whole additions that cannot fit. At home the contents move into the resource stockpile up to the room cap. Daily needs settle at midnight, raids at 22:00 and caches refresh at 06:00. The hourly grid takes one fuel for two intervals of three units each, discharges the cell and serves a rotating priority list. Subscription clients select one channel per event.
 
 ## 4. Module map
 
@@ -47,18 +51,18 @@ Status legend: ○ planned · ◐ partially implemented · ● implemented & tes
 | Core | `Blackout.Core` | Bootstrap, service locator, game state machine (Boot/MainMenu/Expedition/Shelter/GameOver), time-of-day clock, event bus | ◐ |
 | Player | `Blackout.Player` | Direct player-survivor control for expeditions (move/interact); touch input adapters | ◐ |
 | Camera | `Blackout.CameraRig` | Cinemachine isometric rig: pan/zoom/edge-scroll, focus targets, shake | ◐ |
-| Inventory | `Blackout.Inventory` | Item definitions (SO), stacks, transfers, capacity, equipped gear | ○ |
-| Resources | `Blackout.Resources` | Stockpile model: fuel, scrap, food, medicine, components; change validation; change events | ○ |
-| Survival | `Blackout.Survival` | Hunger, warmth, morale, health over time; day-based needs tick | ○ |
-| Shelter | `Blackout.Shelter` | Build/upgrade system: grid/placement, construction timers, room definitions | ○ |
-| Power | `Blackout.Power` | Electricity simulation: generators, storage, distribution graph, load shedding | ○ |
-| SurvivorAI | `Blackout.Survivors` | Survivor agents: needs-driven behaviour tree/FSM, assignments, combat basics | ○ |
+| Inventory | `Blackout.Inventory` | Item definitions (SO), stacks, transfers, capacity, equipped gear | ◐ |
+| Resources | `Blackout.Resources` | Stockpile model: fuel, scrap, food, medicine, components; change validation; change events | ● |
+| Survival | `Blackout.Survival` | Hunger, warmth, morale, health over time; day-based needs tick | ◐ |
+| Shelter | `Blackout.Shelter` | Build/upgrade system: grid/placement, construction timers, room definitions | ◐ |
+| Power | `Blackout.Power` | Electricity simulation: generators, storage, distribution graph, load shedding | ◐ |
+| SurvivorAI | `Blackout.Survivors` | Survivor agents: needs-driven behaviour tree/FSM, assignments, combat basics | ◐ |
 | World | `Blackout.World` | District maps, scavenge nodes, landmarks, ambient props, map streaming | ◐ |
 | DayNight | `Blackout.DayNight` | Day/night cycle: sun/moon lighting, skybox, ambience triggers, night danger window | ◐ |
-| Missions | `Blackout.Missions` | Objectives, story chapter gating, data-slate collectibles | ○ |
-| Audio | `Blackout.Audio` | Music/ambience states, SFX bank, mixer groups, mobile-friendly voice limits | ○ |
+| Missions | `Blackout.Missions` | Objectives, story chapter gating, data-slate collectibles | ◐ |
+| Audio | `Blackout.Audio` | Music/ambience states, SFX bank, mixer groups, mobile-friendly voice limits | ◐ |
 | UI | `Blackout.UI` | HUD, build menu, inventory screens, power board, toasts; MVP per-screen presenters | ◐ |
-| SaveLoad | `Blackout.SaveLoad` | Versioned save files, JSON + checksum, validation pipeline, cloud-later | ○ |
+| SaveLoad | `Blackout.SaveLoad` | Versioned save files, JSON + checksum, validation pipeline, cloud-later | ◐ |
 | Monetisation | `Blackout.Monetisation` | AdMob rewarded-ads adapter (future): request/show, strict client-callback validation now, server-verified grants when a backend exists, reward grant | ○ |
 
 Dependency rule: lower modules (Core, Resources, Inventory) never reference upper modules (UI, Monetisation). UI reads everything; almost nothing reads UI. Power/Shelter/Survival depend on Resources; Missions reads everything, writes through services only.
@@ -69,17 +73,7 @@ Strongly-typed struct events (e.g. `ResourceChangedEvent { ResourceId, Old, New 
 
 ### Editor tooling (`Blackout.EditorTools`)
 
-`Assets/_Project/Editor/SceneBuilder.cs` — batch-mode scene factory, run with
-`-executeMethod Blackout.EditorTools.SceneBuilder.BuildScenes`. Idempotent: every run recreates
-`Boot.unity` (empty by design — `Bootstrapper`'s `RuntimeInitializeOnLoadMethod` spawns
-`GameBootstrap`, which additively loads `Shelter`) and `Shelter.unity` (Ground, Player,
-Main Camera + CinemachineBrain, CameraRig, Sun + DayNightCycle, 3 ScavengeNodes, HUD canvas,
-NavMeshSurface bake), wires all serialized references via `SerializedObject`, bakes and persists
-the NavMesh as `Scenes/Shelter/NavMesh-Ground.asset` (BuildNavMesh alone keeps data in memory —
-without `AssetDatabase.CreateAsset` the reference serializes null on save), and registers both
-scenes in Build Settings (Boot first). Hand-edited scene changes are overwritten by the next
-run — treat the builder as the source of truth for scene structure until it is retired in
-favour of real prefabs. Status: ◐ (builder verified in batch mode; scenes not yet played).
+The original SceneBuilder is now guarded against overwriting the authored scenes. Use DistrictBuilder.Install on the foundation for the playable district. See AI_COORDINATION/reports/ASTRA_SCENE_DESIGN.md for the scene and build workflow.
 
 ## 5. ScriptableObject data plan
 

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 namespace Blackout.Core
 {
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public sealed class ServiceLocator : IServiceLocator
     {
         private static readonly Lazy<ServiceLocator> _instance = new(() => new ServiceLocator());

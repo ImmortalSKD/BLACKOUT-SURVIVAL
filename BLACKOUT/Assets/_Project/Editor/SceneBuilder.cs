@@ -42,6 +42,8 @@ namespace Blackout.EditorTools
 
             Debug.Log($"[SceneBuilder] Input actions asset loaded: {InputActionsPath}");
 
+            if (File.Exists(ShelterScenePath) || File.Exists(BootScenePath))
+                throw new InvalidOperationException("Foundation already exists. Use DistrictBuilder.Install to update it.");
             BuildBootScene();
             BuildShelterScene(inputActions);
 
@@ -143,7 +145,7 @@ namespace Blackout.EditorTools
             var hudRoot = new GameObject("HudRoot", typeof(RectTransform));
             hudRoot.transform.SetParent(canvasGo.transform, false);
             var hud = canvasGo.AddComponent<HudPresenter>();
-            Wire(hud, "_hudRoot", hudRoot);
+            // HudPresenter now creates its controls in the active safe frame.
 
             // (8) NavMesh — surface on Ground, baked after all geometry exists.
             var surface = ground.AddComponent<NavMeshSurface>();

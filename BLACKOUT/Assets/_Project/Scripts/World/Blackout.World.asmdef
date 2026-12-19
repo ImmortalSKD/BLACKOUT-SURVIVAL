@@ -2,7 +2,12 @@
     "name": "Blackout.World",
     "references": [
         "Blackout.Core",
-        "Blackout.Inventory"
+        "Blackout.Inventory",
+        "Blackout.Data",
+        "Blackout.Economy",
+        "Unity.InputSystem",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -8,6 +8,9 @@ namespace Blackout.Inventory
     {
         int GetCount(ItemId itemId);
         int GetCapacity();
+        int UsedSlots { get; }
+        bool CanFit(ItemId id, int quantity);
+        int StackSize(ItemId id, int index);
         void SetCapacity(int capacity);
 
         bool CanAfford(ItemId itemId, int quantity);

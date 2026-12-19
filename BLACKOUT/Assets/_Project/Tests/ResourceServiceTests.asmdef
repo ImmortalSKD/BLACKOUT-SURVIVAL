@@ -3,7 +3,11 @@
     "rootNamespace": "Blackout.Tests",
     "references": [
         "Blackout.Core",
-        "UnityEngine.TestRunner"
+        "UnityEngine.TestRunner",
+        "Blackout.Inventory",
+        "Blackout.Data",
+        "Blackout.Economy",
+        "Blackout.World"
     ],
     "includePlatforms": [
         "Editor"

@@ -1,97 +1,122 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Blackout.Core;
-using Blackout.Resources;
 using Blackout.Inventory;
+using Blackout.Resources;
+using Blackout.SaveLoad;
+using Blackout.Survival;
 
 namespace Blackout.World
 {
+    [DefaultExecutionOrder(-500)]
     public sealed class GameBootstrap : MonoBehaviour
     {
-        [SerializeField] private string _shelterSceneName = "Shelter";
-        [SerializeField] private float _defaultDayLength = 1200f;
-
-        private ServiceLocator _serviceLocator;
-        private IEventBus _eventBus;
-        private IGameStateMachine _stateMachine;
-        private ITimeOfDayService _timeOfDayService;
-        private IResourceService _resourceService;
-        private IInventoryService _inventoryService;
+        private readonly ServiceLocator services = ServiceLocator.Instance;
+        private readonly GameStateMachine states = new();
+        private readonly EventBus bus = new();
+        private SurvivalTuning config;
+        private bool inGame;
+        private float autosave;
+        public Session Run { get; private set; }
+        public ISaveLoadService Saves { get; private set; }
+        public bool Busy { get; private set; }
+        public float Rate { get; set; } = 1;
 
         private void Awake()
         {
-            InitializeServices();
-            RegisterServices();
-            InitializeStateMachine();
-            LoadShelterScene();
+            Application.targetFrameRate = PlayerPrefs.GetInt("fps",60);
+            config = UnityEngine.Resources.Load<SurvivalTuning>("District");
+            string directory = Application.persistentDataPath;
+#if UNITY_EDITOR
+            directory = System.IO.Path.Combine(directory, Application.isBatchMode ? "BatchTests" : "Editor");
+#endif
+            Saves = new SaveLoadService(directory,config);
+            Register();
+            states.TransitionTo(GameState.Boot);
+            SceneManager.sceneLoaded += Loaded;
         }
 
-        private void InitializeServices()
+        private void Register()
         {
-            _serviceLocator = ServiceLocator.Instance;
-            _eventBus = new EventBus();
-            _stateMachine = new GameStateMachine();
-            _timeOfDayService = new TimeOfDayService();
-            _resourceService = new ResourceService(_eventBus);
-            _inventoryService = new InventoryService(eventBus: _eventBus);
-            _timeOfDayService.SetDayLength(_defaultDayLength);
-
-            // Register the ServiceLocator itself first so other services can resolve it
-            _serviceLocator.Register(_serviceLocator);
+            services.Register(this);
+            services.Register<IEventBus>(bus);
+            services.Register<IGameStateMachine>(states);
+            services.Register(Saves);
         }
-
-        private void RegisterServices()
+        private void Loaded(Scene scene, LoadSceneMode mode)
         {
-            _serviceLocator.Register(_eventBus);
-            _serviceLocator.Register(_stateMachine);
-            _serviceLocator.Register(_timeOfDayService);
-            _serviceLocator.Register(_resourceService);
-            _serviceLocator.Register(_inventoryService);
-        }
-
-        private void InitializeStateMachine()
-        {
-            _stateMachine.OnStateChanged += OnStateChanged;
-            _stateMachine.TransitionTo(GameState.Boot);
-            _stateMachine.TransitionTo(GameState.MainMenu);
-        }
-
-        private void LoadShelterScene()
-        {
-            if (string.IsNullOrEmpty(_shelterSceneName))
-                return;
-
-            for (int i = 0; i < SceneManager.sceneCount; i++)
+            Busy = false;
+            if (scene.name == "Boot") { Go("MainMenu"); return; }
+            if (scene.name == "Shelter")
             {
-                if (SceneManager.GetSceneAt(i).name == _shelterSceneName)
-                    return; // already loaded — pressing Play with Shelter open must not double-load
+                if (Run == null) Prepare(null);
+                inGame = true;
+                states.TransitionTo(GameState.Shelter);
             }
-
-            SceneManager.LoadSceneAsync(_shelterSceneName, LoadSceneMode.Additive);
+            if (scene.name == "MainMenu") states.TransitionTo(GameState.MainMenu);
         }
-
-        private void OnStateChanged(GameState previous, GameState current)
+        private void Go(string name)
         {
-            Debug.Log($"[GameBootstrap] State changed: {previous} → {current}");
+            Busy = true;
+            SceneManager.LoadSceneAsync(name,LoadSceneMode.Single);
         }
-
+        private void Prepare(SavePayload data)
+        {
+            ClearRun();
+            Run = new Session(config,bus,data);
+            services.Register(Run);
+            services.Register<ITimeOfDayService>(Run.Clock);
+            services.Register(Run.Stock);
+            services.Register<IInventoryService>(Run.Pack);
+            services.Register<ISurvivalNeedsService>(Run.Needs);
+            services.Register<IScavengeService>(Run.Search);
+            Rate = 1;
+            autosave = 0;
+        }
+        public void Begin(SavePayload data)
+        {
+            if (Busy) return;
+            Prepare(data);
+            Go("Shelter");
+        }
+        public void Menu()
+        {
+            if (Busy || !Save()) return;
+            ClearRun();
+            Go("MainMenu");
+        }
+        private void ClearRun()
+        {
+            if (Run == null) return;
+            inGame = false;
+            Run.Dispose();
+            Run = null;
+            bus.Clear();
+            services.Clear();
+            Register();
+        }
+        public bool Save()
+        {
+            if (!inGame) return false;
+            bool ok = Saves.Save(Run.Snapshot());
+            Run.Tell(Saves.Status);
+            autosave = 0;
+            return ok;
+        }
         private void Update()
         {
-            _timeOfDayService.AdvanceTime(Time.deltaTime);
+            if (!inGame || Run.Clock.IsPaused) return;
+            Run.Advance(Time.deltaTime * Rate);
+            autosave += Time.deltaTime;
+            if (autosave > 60) Save();
         }
-
+        private void OnApplicationPause(bool paused) { if (paused && inGame) Save(); }
+        private void OnApplicationQuit() { if (inGame) Save(); }
         private void OnDestroy()
         {
-            if (_stateMachine != null)
-                _stateMachine.OnStateChanged -= OnStateChanged;
-
-            _serviceLocator?.Clear();
-            _eventBus?.Clear();
+            SceneManager.sceneLoaded -= Loaded;
+            ClearRun();
+            services.Clear();
         }
-
-        public ServiceLocator ServiceLocator => _serviceLocator;
-        public IEventBus EventBus => _eventBus;
-        public IGameStateMachine StateMachine => _stateMachine;
-        public ITimeOfDayService TimeOfDayService => _timeOfDayService;
     }
 }

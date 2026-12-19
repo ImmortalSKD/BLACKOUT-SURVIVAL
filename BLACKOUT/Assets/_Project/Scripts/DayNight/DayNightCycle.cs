@@ -34,6 +34,9 @@ namespace Blackout.DayNight
             _initialSunRotation = _sunLight != null ? _sunLight.transform.rotation : Quaternion.identity;
 
             SetupDefaultGradients();
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
         }
 
         private void Start()
@@ -63,18 +66,20 @@ namespace Blackout.DayNight
             if (_sunLight != null)
             {
                 float sunAngle = timeOfDay01 * 360f - 90f;
-                _sunLight.transform.rotation = _initialSunRotation * Quaternion.Euler(sunAngle, 0f, 0f);
+                _sunLight.transform.rotation = Quaternion.Euler(Mathf.Max(12f, Mathf.Sin(sunAngle * Mathf.Deg2Rad) * 56f), -42f, 0f);
 
                 if (_sunColorGradient != null)
-                    _sunLight.color = _sunColorGradient.Evaluate(timeOfDay01);
+                    _sunLight.color = Color.Lerp(new Color(1f,.53f,.29f),new Color(1f,.91f,.75f),
+                        Mathf.Clamp01(Mathf.Sin(sunAngle * Mathf.Deg2Rad) * 1.4f));
 
                 if (_sunIntensityCurve != null)
-                    _sunLight.intensity = _sunIntensityCurve.Evaluate(timeOfDay01);
+                    _sunLight.intensity = Mathf.Max(.05f, Mathf.Clamp01(Mathf.Sin(sunAngle * Mathf.Deg2Rad)*2f+.17f)*1.65f);
             }
 
             if (_ambientLightGradient != null)
             {
-                RenderSettings.ambientLight = _ambientLightGradient.Evaluate(timeOfDay01) * _ambientIntensityMultiplier;
+                float day = Mathf.Clamp01(Mathf.Sin((timeOfDay01 - 0.25f) * Mathf.PI * 2) * 3f);
+                RenderSettings.ambientLight = Color.Lerp(new Color(.22f,.31f,.45f),new Color(.68f,.71f,.76f),day) * _ambientIntensityMultiplier;
             }
 
             if (_fogColorGradient != null)
@@ -84,7 +89,7 @@ namespace Blackout.DayNight
 
             if (_fogDensityCurve != null)
             {
-                RenderSettings.fogDensity = _fogDensityCurve.Evaluate(timeOfDay01);
+                RenderSettings.fogDensity = 0.006f;
             }
         }
 

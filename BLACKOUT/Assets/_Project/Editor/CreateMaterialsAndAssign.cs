@@ -12,7 +12,7 @@ namespace Blackout.EditorTools
     /// </summary>
     public static class CreateMaterialsAndAssign
     {
-        private const string MaterialsDir = "Assets/_Project/Art/Materials";
+        private const string MaterialsDir = "Assets/_Project/Data/Art/Materials";
         private const string ShelterScenePath = "Assets/_Project/Scenes/Shelter.unity";
 
         [MenuItem("Tools/Blackout/Create Materials & Assign")]
@@ -24,7 +24,7 @@ namespace Blackout.EditorTools
             // Ensure directory exists
             if (!AssetDatabase.IsValidFolder(MaterialsDir))
             {
-                string parent = "Assets/_Project/Art";
+                string parent = "Assets/_Project/Data/Art";
                 string newFolder = "Materials";
                 AssetDatabase.CreateFolder(parent, newFolder);
                 AssetDatabase.SaveAssets();
@@ -76,7 +76,9 @@ namespace Blackout.EditorTools
 
         private static void UpdateMaterial(Material mat, Color baseColor, float smoothness, float metallic)
         {
+            mat.shader = Shader.Find("Universal Render Pipeline/Lit");
             mat.color = baseColor;
+            EditorUtility.SetDirty(mat);
             mat.SetFloat("_Smoothness", smoothness);
             mat.SetFloat("_Metallic", metallic);
             mat.renderQueue = 2000; // Opaque

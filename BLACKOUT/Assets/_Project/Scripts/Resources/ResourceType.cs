@@ -7,6 +7,8 @@ namespace Blackout.Resources
         Food = 2,
         Medicine = 3,
         Components = 4,
+        Water = 5,
+        Ammunition = 6,
         Count
     }
 }

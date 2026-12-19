@@ -1,114 +1,243 @@
+using System;
+using Blackout.Core;
+using Blackout.World;
+using Blackout.Missions;
+using Blackout.Player;
+using Blackout.Power;
+using Blackout.Resources;
+using Blackout.Shelter;
+using Blackout.Survivors;
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
-using Blackout.Core;
+using UnityEngine.InputSystem;
 
 namespace Blackout.UI
 {
-    public sealed class HudPresenter : MonoBehaviour
+    public sealed class HudPresenter : FieldUI
     {
-        [Header("UI References")]
-        [SerializeField] private TextMeshProUGUI _dayCounterText;
-        [SerializeField] private TextMeshProUGUI _timeOfDayText;
-        [SerializeField] private TextMeshProUGUI _resourceTickerText;
-        [SerializeField] private Image _timeOfDayDial;
-        [SerializeField] private GameObject _hudRoot;
-
-        private ITimeOfDayService _timeOfDayService;
-        private int _lastDay = -1;
-
+        private GameBootstrap app;
+        private Session run;
+        private PlayerController player;
+        private ScavengeNode[] sites;
+        private ScavengeNode home;
+        private Button[] pins;
+        private Text clock, goal, health, notice, msg, grid, pack;
+        private Text[] stock;
+        private Camera view;
+        private int revision = -1, lastMinute = -1;
+        private float messageUntil;
+        private bool Here => Vector3.Distance(player.transform.position,home.transform.position)<3;
         private void Start()
         {
-            var locator = ServiceLocator.Instance;
-            if (locator.TryResolve(out ITimeOfDayService service))
+            app = ServiceLocator.Instance.Resolve<GameBootstrap>();
+            run = app.Run;
+            view = Camera.main;
+            player = FindAnyObjectByType<PlayerController>();
+            sites = FindObjectsByType<ScavengeNode>();
+            Array.Sort(sites,(a,b)=>a.site.CompareTo(b.site));
+            home = sites[0];
+            pins = new Button[sites.Length];
+            for (int i=0;i<sites.Length;i++)
             {
-                _timeOfDayService = service;
-                _timeOfDayService.OnTimeChanged += OnTimeChanged;
-                _timeOfDayService.OnDayChanged += OnDayChanged;
-
-                UpdateDisplay(_timeOfDayService.TimeOfDay01, _timeOfDayService.IsPaused ? 0 : 1);
+                var site = sites[i];
+                pins[i] = Key(root,site.title,0,0,154,44,()=>Visit(site),site.Home,16);
+                Box(pins[i].transform,69,44,16,4,site.Home ? Mint : Gold);
             }
-
-            if (_hudRoot != null)
-                _hudRoot.SetActive(true);
+            Box(root,22,16,1236,70,Ink,true);
+            Box(root,22,16,5,70,Gold);
+            clock = Label(root,"",41,21,177,60,21,Gold,true);
+            stock = new Text[7];
+            for (int i=0;i<stock.Length;i++)
+            {
+                int x = 226 + 111*i;
+                Label(root,run.Config.items[i].DisplayName.ToUpperInvariant(),x,21,108,24,14,Soft,true);
+                stock[i] = Label(root,"",x,42,106,38,24,null,true);
+            }
+            health = Label(root,"",1008,22,120,56,18,Mint,true);
+            Key(root,"MENU",1138,26,103,50,Pause);
+            Box(root,22,95,560,48,Ink);
+            goal = Label(root,"",37,97,538,44,18,null,true);
+            Box(root,1016,95,242,48,Ink);
+            grid = Label(root,"",1030,96,215,45,17,Gold,true,TextAnchor.MiddleCenter);
+            notice = Label(root,"",185,575,910,54,20,Color.white,true,TextAnchor.MiddleCenter);
+            notice.gameObject.AddComponent<Outline>().effectDistance = new Vector2(2,-2);
+            Key(root,"ROUTES",22,644,158,58,Routes,true);
+            Key(root,"SHELTER",188,644,162,58,Build);
+            Key(root,"POWER",358,644,146,58,Power);
+            Key(root,"CREW",512,644,140,58,CrewPage);
+            Key(root,"LOG",660,644,132,58,Journal);
+            pack = Key(root,"PACK",800,644,180,58,Bag).GetComponentInChildren<Text>();
+            Key(root,"HOME",988,644,144,58,()=>Visit(home),true);
+            var speed = Key(root,"1x",1140,644,118,58,()=>{});
+            speed.onClick.AddListener(()=> {
+                app.Rate = app.Rate == 1 ? 6 : app.Rate == 6 ? 18 : 1;
+                speed.GetComponentInChildren<Text>().text = $"{app.Rate}x";
+            });
+            run.Notice += Show;
+            Show(run.Message);
         }
-
-        private void OnDestroy()
+        private void Show(string text)
         {
-            if (_timeOfDayService != null)
-            {
-                _timeOfDayService.OnTimeChanged -= OnTimeChanged;
-                _timeOfDayService.OnDayChanged -= OnDayChanged;
-            }
+            messageUntil = Time.time + 7;
+            notice.text = text;
+            if (msg) msg.text = text;
         }
-
+        private void OnDestroy() { if (run != null) run.Notice -= Show; }
         private void Update()
         {
-            if (_timeOfDayService != null)
+            if (app.Busy) return;
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
-                UpdateDisplay(_timeOfDayService.TimeOfDay01);
+                if (modal) Dismiss(); else Pause();
+            }
+            int minute = (int)(run.State.time*1440);
+            if (minute != lastMinute)
+            {
+                clock.text = $"DAY {run.State.day+1:00}   {minute/60:00}:{minute%60:00}";
+                lastMinute = minute;
+            }
+            notice.enabled = !modal && Time.time < messageUntil;
+            if (revision == run.Revision) return;
+            revision = run.Revision;
+            goal.text = RelayStory.Goal(run.State.chapter);
+            grid.text = (run.State.running ? "LIVE" : "OFF") + $"    /    CELL  {run.State.battery} of 6";
+            health.text = $"HP  {run.State.health}\nFAT  {run.State.fatigue}";
+            for (int i=0;i<7;i++) stock[i].text = run.Stock.GetAmount((ResourceType)i).ToString();
+            pack.text = $"PACK   {run.Pack.UsedSlots}/{run.Pack.GetCapacity()}";
+            for (int i=0;i<sites.Length;i++) pins[i].GetComponentInChildren<Text>().text=sites[i].InteractionPrompt;
+        }
+        private void LateUpdate()
+        {
+            if (!view || app.Busy) return;
+            for (int i=0;i<sites.Length;i++)
+            {
+                Vector3 pos = view.WorldToScreenPoint(sites[i].transform.position + Vector3.up * 1.65f);
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(root,pos,null,out var local);
+                var b = pins[i];
+                bool visible = Mathf.Abs(local.x)<549 && local.y > -230 && local.y<162 && !modal;
+                if (b.gameObject.activeSelf != visible) b.gameObject.SetActive(visible);
+                if (!visible) continue;
+                ((RectTransform)b.transform).localPosition = new Vector3(local.x-77,local.y+44,0);
+                b.interactable = sites[i].Remaining>0;
             }
         }
-
-        private void OnTimeChanged(float timeOfDay01)
+        public void Visit(ScavengeNode site)
         {
-            UpdateDisplay(timeOfDay01);
+            Dismiss();
+            if (site.Remaining==0) { Show("Exhausted until dawn."); return; }
+            player.SetDestinationWithInteraction(site.transform.position,site);
+            Show("Walking to " + site.title);
         }
-
-        private void OnDayChanged(int day)
+        private void Page(string title)
         {
-            UpdateDayCounter(day);
+            run.Clock.IsPaused = true;
+            Sheet(title,Dismiss);
+            msg = Label(modal,"",30,431,780,45,18,Gold,true);
         }
-
-        private void UpdateDisplay(float timeOfDay01, float paused = -1f)
+        private void Dismiss() { Close(); run.Clock.IsPaused = false; }
+        private void Info(string text,int y=72,int h=65) => Label(modal,text,32,y,778,h,20,Soft);
+        private void Choice(int index,string text,Action action,bool lit=false)
         {
-            UpdateTimeOfDayText(timeOfDay01);
-            UpdateTimeDial(timeOfDay01);
+            Key(modal,text,30+394*(index%2),147+index/2*70,385,60,action,lit,18);
         }
-
-        private void UpdateDayCounter(int day)
+        private void Pause()
         {
-            if (_dayCounterText != null && day != _lastDay)
+            Page("FIELD MENU");
+            Info("Time is paused. Your game autosaves every minute in the field.");
+            Choice(0,"SAVE GAME",()=>app.Save(),true);
+            Choice(1,"SAVE AND RETURN TO TITLE",app.Menu);
+            Choice(2,"RESUME",Dismiss);
+            Choice(3,"HOW TO PLAY",()=>{ Page("FIELD GUIDE"); Info("Tap a label or use Routes to walk and search. Sites refresh at 06:00. Tap Home to deposit the pack before building. Repair the bunks, fit a generator, then start it under Power. Priority changes at the next hour.\n\nAt 22:00, light, guards and ammunition protect against raids. A wall holds the gate. Midnight consumes food, water and heating fuel. Rest advances to dawn. Use Log to answer the radio.",86,302); });
+        }
+        private void Routes()
+        {
+            Page("ROUTES    /    RELAY WARD");
+            Info("Choose a destination. Searching costs time. The streets are dangerous after dark.");
+            for (int i=0;i<sites.Length;i++) { var site=sites[i]; Choice(i,site.InteractionPrompt,()=>Visit(site),site.Home); }
+        }
+        private void Bag()
+        {
+            Page($"PACK    /    {run.Pack.UsedSlots} OF {run.Pack.GetCapacity()} SLOTS");
+            Info("Items are carried until you return home. Full storage leaves the excess in your pack.");
+            for (int i=0;i<7;i++)
             {
-                _dayCounterText.text = $"Day {day + 1}";
-                _lastDay = day;
+                var item = run.Config.items[i];
+                Label(modal,$"{item.DisplayName}     {run.Pack.GetCount(item.Id)}",34+384*(i%2),150+60*(i/2),360,54,22,null,true);
             }
+            Choice(7,"RETURN AND STORE",()=>Visit(home),true);
         }
-
-        private void UpdateTimeOfDayText(float timeOfDay01)
+        private void Build()
         {
-            if (_timeOfDayText == null)
-                return;
-
-            float hours = timeOfDay01 * 24f;
-            int hour = Mathf.FloorToInt(hours);
-            int minute = Mathf.FloorToInt((hours - hour) * 60f);
-
-            string period = hour >= 12 ? "PM" : "AM";
-            int displayHour = hour % 12;
-            if (displayHour == 0) displayHour = 12;
-
-            _timeOfDayText.text = $"{displayHour:D2}:{minute:D2} {period}";
-        }
-
-        private void UpdateTimeDial(float timeOfDay01)
-        {
-            if (_timeOfDayDial != null)
+            Page("SHELTER    /    REPAIR BAY");
+            if (!Here) { Info("Return to the bunkhouse before building or resting."); Choice(0,"RETURN HOME",()=>Visit(home),true); return; }
+            Info("M = metal    /    E = electronics    /    Repair the bunks first. Rest until 06:00.");
+            for (int i=0;i<7;i++)
             {
-                _timeOfDayDial.fillAmount = timeOfDay01;
+                var room = (Room)(1<<i);
+                var cost = ShelterService.Cost(room);
+                bool built = run.State.Has(room);
+                Choice(i,built ? room+"    /    BUILT" : $"{room}     {cost.metal} M   {cost.parts} E",()=>
+                {
+                    if (!run.Base.Build(room)) { Show("Already built, missing materials or bunks required."); return; }
+                    run.Tell(room+" completed.");
+                    Build();
+                },built);
             }
+            Choice(7,"REST UNTIL DAWN",()=>{ Dismiss(); run.Rest(); },true);
         }
-
-        public void SetResourceTicker(string text)
+        private void Power()
         {
-            if (_resourceTickerText != null)
-                _resourceTickerText.text = text;
+            var s = run.State;
+            Page($"POWER    /    { (s.running?"3 UNITS PER HOUR":"GENERATOR OFF") }");
+            Info($"Cell {s.battery}/6    /    Wear {s.wear}%    /    1 fuel per 2 hours. Pick first circuit for the next hour.");
+            for (int i=0;i<4;i++)
+            {
+                int id = i;
+                var c = (Circuit)i;
+                string status = !run.Grid.Connected(i) ? "ABSENT" : run.Grid.Lit(c) ? "LIVE" : "DARK";
+                Choice(i,$"{c}   /   {PowerGrid.Draw(i)}   /   {status}",()=>{s.priority=id; Power();},s.priority==i);
+            }
+            Choice(4,s.running?"STOP GENERATOR":"START GENERATOR",()=>{run.SwitchPower();Power();Show(run.Message);},true);
+            Choice(5,"REPAIR    /    2 METAL",()=>{if (Here && run.Base.Repair()) {run.Tell("Repairs complete."); Power();} else Show("Return home with metal to repair wear.");});
+            Info("Lights protect the gate. Radio receives calls. Clinic heals. Workshop produces electronics.",367,55);
         }
-
-        public void SetHudVisible(bool visible)
+        private void CrewPage()
         {
-            if (_hudRoot != null)
-                _hudRoot.SetActive(visible);
+            var s=run.State;
+            Page("CREW    /    MARA" + (s.crew>0?"   +   IVO":"") + (s.crew>1?"   +   NILA":""));
+            Info($"Health {s.health}    /    Wounds {s.wounds}    /    Hunger {s.hunger}    /    Thirst {s.thirst}    /    Fatigue {s.fatigue}");
+            Choice(0,"FIRST AID   /   1 MED",()=>{run.Treat();CrewPage();Show(run.Message);});
+            Choice(1,"MEAL   /   1 FOOD + 1 WATER",()=>{run.Eat();CrewPage();Show(run.Message);});
+            if (s.crew>0)
+                for (int i=0;i<3;i++) {int id=i;Choice(i+2,Crew.Duty(i),()=>{s.role=id;run.Tell("Shift assigned.");CrewPage();},i==s.role);}
+            Info($"Morale {s.morale}     /     Trust {s.trust}     /     Daily food and water {2+s.crew} each. Heat uses 1 fuel.",367,55);
+        }
+        private void Journal()
+        {
+            var s=run.State;
+            Page($"TRANSMISSIONS    /    {s.chapter+1:00}");
+            Info(s.ending!=0?RelayStory.Ending(s):RelayStory.Goal(s.chapter));
+            if (s.chapter==4)
+            {
+                Info("NILA    /    We have a running ambulance and an empty tank. Can you spare two cans? I have the tape from the morning the grid died.",155,109);
+                Choice(4,"SEND 2 FUEL",()=>{run.Answer(true);Journal();Show(run.Message);},true);
+                Choice(5,"KEEP THE FUEL",()=>{run.Answer(false);Journal();Show(run.Message);});
+            }
+            else if (s.chapter==6)
+            {
+                Info(RelayStory.Record(4),146,131);
+                Choice(4,"BROADCAST THE CODE",()=>{run.Finish(1);Journal();},true);
+                Choice(5,"LOCK THE SWITCHBOARD",()=>{run.Finish(2);Journal();});
+            }
+            else
+            {
+                for (int i=0;i<5;i++)
+                {
+                    int index=i;
+                    if ((s.clues&(1<<i))!=0) Choice(i,sites[i+1].title+"    /    RECORD",()=>{Page("RECOVERED RECORD");Info(RelayStory.Record(index),94,221);Choice(6,"BACK TO LOG",Journal);});
+                }
+                if (s.clues==0) Info("The clocks stopped two years ago. Yet someone at the depot still punches tickets. Search each site to recover records.",150,140);
+            }
         }
     }
 }
