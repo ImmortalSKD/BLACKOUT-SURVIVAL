@@ -193,9 +193,28 @@ namespace Blackout.UI
             }
             Choice(7,"RETURN AND STORE",()=>Visit(home),true);
         }
+        private void InspectBunker()
+        {
+            Close();
+            var shade=Box(root,-1300,-800,3880,2320,new Color32(11,17,21,255),true);
+            modal=Rect(shade,"Bunker",1300,800,1280,720);
+            var image=Rect(modal,"Interior",0,0,1280,720).gameObject.AddComponent<RawImage>();
+            image.raycastTarget=false;
+            var view=modal.gameObject.AddComponent<BunkerView>();
+            view.Build(run,image);
+            Box(modal,25,24,8,52,Gold);
+            Label(modal,"RELAY WARD    /    BUNKER",47,19,530,37,24,null,true);
+            Label(modal,run.Grid.Lit(Circuit.Lights) ? "LIGHTS ON" : "LANTERN LIGHT",48,53,336,26,15,Gold,true);
+            Key(modal,"CLOSE",1115,22,138,52,Dismiss);
+            Key(modal,"OVERVIEW",32,643,191,55,()=>view.Focus(0));
+            Key(modal,"WORKBENCH",233,643,192,55,()=>view.Focus(1));
+            Key(modal,"BEDS",435,643,144,55,()=>view.Focus(2));
+            Key(modal,"UPGRADES",1031,643,217,55,Build,true);
+        }
         private void Build()
         {
             Page("SHELTER    /    REPAIR BAY");
+            Key(modal,"VIEW BUNKER",482,13,200,48,InspectBunker,true);
             if (!Here) { Info(run.State.industrial ? "Take the ferry to build or rest at home." : "Return to the bunkhouse before building or resting."); Choice(0,"RETURN HOME",()=>Visit(home),true); return; }
             Info("M = metal    /    E = electronics    /    Repair the bunks first. Rest until 06:00.");
             for (int i=0;i<7;i++)

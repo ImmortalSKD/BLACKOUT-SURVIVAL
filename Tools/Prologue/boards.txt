@@ -1,15 +1,15 @@
 Main bunker exterior|Twin amber strips frame the blast doors. The broken perimeter exposes the approach from the east.|Let the player recognize the entrance through rain before any label appears.
 Command room|A paper map remains on each console. The brightest signals mark the two circuits that still answer.|Keep the consoles readable from an elevated camera and leave a clear path behind the operators.
 Storage room|Steel shelving separates food, medicine and heavy components. Low amber seals identify checked crates.|Remove crates as supplies run low. Reserve the central aisle for two carrying characters.
-Workshop|Scattered parts and steel worktops flank an open aisle. The repair bench faces the entrance.|Animate tools only while a repair is in progress. Leave enough negative space for a repair prompt.
+Workshop|A task lamp and a tool board pick out the repair station. Food tins, papers and exposed cables show how the shelter gets used.|Animate tools only while a repair is in progress. Leave enough negative space for a repair prompt.
 Medical room|Cool white crosses sit above individual beds. Oxygen fittings share a common service wall.|A lit bay should show where a patient can receive care. Retain a readable cross during outages.
 Generator room|Ribbed copper housings sit below the coolant pipes. The mechanic stands outside the rotor casing.|Use movement, sound and panel lighting together to distinguish running, stalled and empty states.
-Living quarters|Two bunks fit in the depth of each bay. Blankets break up the cold metal frame.|Keep a clear aisle between the bunks so a tired resident can reach a bed without clipping.
+Living quarters|A blanket, a lamp and a short shelf of books give Mara a corner of her own. A second bed appears when bunks are built.|Keep a clear aisle between the bunks so a tired resident can reach a bed without clipping.
 Advanced bunker|A lit operations table and vertical equipment racks expand the original command room.|Retain the first console and the paper maps. Upgrades should show a history of repairs.
-Basic shelter|A single steel room shelters one bed. The unlit window gives the entry a clear silhouette.|Leave enough space on either side to extend the first room without moving the entrance.
-Advanced shelter|Joined modules enclose an illuminated service lane. Solar collectors feed a local battery bank.|Keep the first doorway visible as storage, living space and power equipment accumulate.
+Basic shelter|Three local lanterns guide the eye between the bench, the pantry and the first bed. The central rug leaves a path to the entrance.|Leave enough space on either side to extend the first room without moving the entrance.
+Advanced shelter|A repaired generator lights the work surface and a second bed shares the sleeping area. Later upgrades add medical and radio equipment.|Keep the first doorway visible as storage, living space and power equipment accumulate.
 Residential ruins|A stalled car blocks the apartment court. Repeating balconies let a single lit window carry a story.|Vary the interiors and leave one reachable back staircase for a quiet alternative route.
-Industrial district|Transmission towers frame a working yard. Repeated insulators and stacks give the site its scale.|Separate the walkable maintenance lane from the dangerous feeder line with rails and paint.
+Industrial district|A restored line lights the maintenance road. Tanks, worn blue barrels and gantries identify the industrial district.|Separate the walkable maintenance lane from the dangerous feeder line with rails and paint.
 Hospital district|An empty gurney and fallen ceiling panels interrupt the long clinical corridor.|Use interrupted pools of light to lead toward the pharmaceutical store and emergency exit.
 Commercial district|Collapsed transport blocks the shopfronts. A faded row of signs survives above the awnings.|Show the market’s former abundance with empty shelf labels and a few hand-marked prices.
 Power station|Broken pylons lean away from the stacks. The substation remains physically connected to the old city.|Keep cable paths visible so restoring a feeder has an intelligible destination.

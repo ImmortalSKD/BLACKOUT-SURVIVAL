@@ -21,6 +21,7 @@ namespace Blackout.World
         private void Start()
         {
             run = ServiceLocator.Instance.Resolve<Session>();
+            new GameObject("Roadside").AddComponent<StreetDetails>().Setup(run);
             agent = GetComponent<NavMeshAgent>();
             var p = new Vector3(run.State.x,0,run.State.z);
             if (NavMesh.SamplePosition(p,out var hit,4,NavMesh.AllAreas)) agent.Warp(hit.position + Vector3.up * agent.baseOffset);

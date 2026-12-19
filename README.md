@@ -14,7 +14,7 @@
 
 The [official Releases page](https://github.com/ImmortalSKD/BLACKOUT-SURVIVAL/releases) is the distribution location. There is no approved public 0.2.0 release. Local Windows and Android test packages are gated on platform validation and release signing. [Installation and controls](Documentation/RELAY_WARD.md) · [Build status](AI_COORDINATION/BLACKOUT-ASTRA-PROGRESS.md)
 
-A new profile opens with a narrated 2049–2051 film. Choose Replay Intro at the title to see it again. After the Relay 09 decision, take the ferry from Routes to the Industrial Zone. Restore the canal turbine and water tower, search the drained locker and bring supplies home.
+A new profile opens with a narrated 2049–2051 film. Shelter → View Bunker shows the 3D interior with current repairs and lighting. Choose Replay Intro at the title to see it again. After the Relay 09 decision, take the ferry from Routes to the Industrial Zone. Restore the canal turbine and water tower, search the drained locker and bring supplies home.
 
 ## Design goals
 

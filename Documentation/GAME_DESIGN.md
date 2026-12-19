@@ -54,7 +54,7 @@ Designed for mobile: progress in small sessions; no penalty for closing the app 
 
 ## 4. Player-facing systems
 
-Status of each: **PLANNED** (designed, not built) → **PROTOTYPE** (playable, rough) → **IMPLEMENTED** (in-game, tested). The Relay Ward prototype uses the 2051 playable year and a collapse two years before. It implements one map, one shelter with fixed upgrade locations, seven resource types, two named recruits, three duty choices, five recoverable accounts and three outcome texts. See [the story bible](../AI_COORDINATION/reports/ASTRA_STORY_BIBLE.md) for the chapter and [the status report](../AI_COORDINATION/reports/ASTRA_COMPLETE_PROJECT_STATUS.md) for the distinction between tested features and future systems.
+Status of each: **PLANNED** (designed, not built) → **PROTOTYPE** (playable, rough) → **IMPLEMENTED** (in-game, tested). The Relay Ward prototype uses the 2051 playable year and a collapse two years before. It implements two playable areas with ferry travel, one shelter with fixed upgrades and a 3D cutaway, seven resource types, two named recruits, three duty choices, five ward accounts, a canal manifest and three outcome texts. See [the story bible](../AI_COORDINATION/reports/ASTRA_STORY_BIBLE.md) for the chapter and [the status report](../AI_COORDINATION/reports/ASTRA_COMPLETE_PROJECT_STATUS.md) for the distinction between tested features and future systems.
 
 ### 4.1 Exploration (isometric, 3D)
 - Isometric camera with pan, pinch-zoom, edge-tap scrolling.

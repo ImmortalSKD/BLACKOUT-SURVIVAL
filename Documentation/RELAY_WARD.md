@@ -22,6 +22,10 @@ On a fresh profile the story starts in 2049. Tap Skip or press Escape to reach t
 5. **Open Power and start the generator.** Lights make the street safer. Search the depot again after dawn with the generator running to meet Ivo.
 6. **Build a radio** for 2 metal and 2 electronics. Give it priority. Close the panel and let the next hour arrive. Open Log when the radio reads LIVE. Decide whether to help the ambulance. Search Relay 09 and return to Log for the final choice.
 
+## Inspect your bunker
+
+Choose **Shelter → View Bunker**. Overview shows the full room. Workbench and Beds bring the camera closer. The view pauses the simulation. Select Upgrades to return to the repair bay. You can inspect the bunker from the street, but construction still requires a visit home. Repair the bunks for a second bed and start the generator to see the floor light up.
+
 ## Manage the load
 
 The generator pays one fuel for two hours of output. Each hour it supplies three units. The battery holds six surplus units. Lights need one unit. Radio, clinic and workshop each need two. The highlighted circuit goes first, then the board checks the remaining circuits in order and skips those it cannot afford. An unpowered clinic stops healing. A powered workshop produces electronics every third hour. The engine wears down as it runs. Repair it at home with two metal.

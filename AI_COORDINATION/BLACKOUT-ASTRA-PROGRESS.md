@@ -10,3 +10,28 @@ Baseline d81e8a7 on main. Recovery bundle verified locally and an asset, project
 2. Use offline 3D rendering for the prologue, with timed subtitles, an independent spoken stem and scored effects. Validate playback on the existing Boot route. The movie is separate from the playable map.
 3. Lay out reference views of the bunker, people, districts, weather and power progression before extending the playable environment. Missing assets include deforming character rigs, district-specific buildings, modular interior kits and damage states.
 4. Gate the wider world on interactive traversal, save migration, mobile budgets and device tests. Keep remote services and purchase flows separate from the offline campaign until validated.
+
+
+## 0.2.0 offline expansion
+
+### Opening and timeline · ed87294
+
+The 171-second film follows the 2049 collapse and the 2051 setting. It contains 26 camera shots and 48 caption cues including the emergency dispatch. Original render and audio scripts live in Tools/Prologue. The movie is H.264 with separate compressed voice and atmosphere clips. Subtitles support off, on and large. The menu and film share the voice level. Boot checks a local profile marker and a valid prior record. Replaying never starts or replaces a campaign.
+
+The full Unity PlayMode journey played the movie to its end and returned to the title, then reached the Relay 09 ending in 179.16 seconds overall. A later timing test found a short overlap just before the dispatch. The preceding caption now ends 50 milliseconds before that cue. Windows Media Foundation reports a fallback color conversion. The captured city, title and menu were legible.
+
+### Canal Works · 93933b7
+
+Boot, the menu and both campaign scenes share a persistent session. Industrial.unity is a separate playable industrial area with its own geometry, navigation obstacles, five targets and a ferry stop. Progression requires the Relay 09 decision. Restore the canal line, reconnect the pumps and recover the optional manifest. The shelter generator and the canal turbine operate independently. The pump adds two water at dawn subject to storage capacity.
+
+Saving now covers the district and five job flags. Restore validates the exact previous serialization before accepting defaults. The editor suite exercises the transition and rejects altered older data. Both scenes load individually. Continuous world streaming and a general electrical network editor remain designs.
+
+### Shelter and outdoor art
+
+Twelve private player references guided the cutaway, blue steel, timber storage, striped awning, overgrown street edges and abandoned industrial equipment. Original meshes and the WardInterior shader provide three inspection views. The camera renders when selected. Existing shelter and lighting state determines which furnishings appear. The camera does not make this room independently walkable. Reference screenshots were not embedded or published.
+
+Final local suites passed 83 of 83 EditMode checks and the integrated PlayMode journey. It exercises first launch, skip, repeat launch, replay, captions, volume, a previous player with a save, New Game, Continue, the shelter views, power restoration, radio choice, ferry, water and the locker, resuming inside Industrial and returning to Relay Ward. Full-length playback was also exercised separately. Batch saves use their own directories. Local XML and logs are under AI_COORDINATION/reports/logs.
+
+### Remaining milestones
+
+The first world expansion and the offline opening are playable. The eight further proposed districts, free placement, individual survivor routines, interactive weapon combat, online accounts, three-person co-op, PvP raids, online economy, ads and purchase verification have no production implementation. No phone was attached for Android tests. Measure startup, sustained performance, memory, heat, battery, input and audio on hardware before distribution. Production signing and public release approval remain open. No external services were provisioned.
