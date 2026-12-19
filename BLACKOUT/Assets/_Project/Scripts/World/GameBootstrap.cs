@@ -5,6 +5,7 @@ using Blackout.Inventory;
 using Blackout.Resources;
 using Blackout.SaveLoad;
 using Blackout.Survival;
+using Blackout.UI;
 
 namespace Blackout.World
 {
@@ -15,7 +16,7 @@ namespace Blackout.World
         private readonly GameStateMachine states = new();
         private readonly EventBus bus = new();
         private SurvivalTuning config;
-        private bool inGame;
+        private bool inGame, replay;
         private float autosave;
         public Session Run { get; private set; }
         public ISaveLoadService Saves { get; private set; }
@@ -28,7 +29,7 @@ namespace Blackout.World
             config = UnityEngine.Resources.Load<SurvivalTuning>("District");
             string directory = Application.persistentDataPath;
 #if UNITY_EDITOR
-            directory = System.IO.Path.Combine(directory, Application.isBatchMode ? "BatchTests" : "Editor");
+            directory = System.IO.Path.Combine(directory, Application.isBatchMode ? System.IO.Path.Combine("BatchTests",System.IO.Path.GetRandomFileName()) : "Editor");
 #endif
             Saves = new SaveLoadService(directory,config);
             Register();
@@ -46,7 +47,16 @@ namespace Blackout.World
         private void Loaded(Scene scene, LoadSceneMode mode)
         {
             Busy = false;
-            if (scene.name == "Boot") { Go("MainMenu"); return; }
+            if (scene.name == "Boot")
+            {
+                bool seen = PlayerPrefs.HasKey(OpeningSettings.SeenKey);
+                bool play = OpeningSettings.ShouldPlay(replay,seen,!seen && Saves.Load() != null);
+                replay = false;
+                if (!seen) OpeningSettings.MarkSeen();
+                if (play) Opening.Show(() => Go("MainMenu"));
+                else Go("MainMenu");
+                return;
+            }
             if (scene.name == "Shelter")
             {
                 if (Run == null) Prepare(null);
@@ -54,6 +64,12 @@ namespace Blackout.World
                 states.TransitionTo(GameState.Shelter);
             }
             if (scene.name == "MainMenu") states.TransitionTo(GameState.MainMenu);
+        }
+        public void ReplayOpening()
+        {
+            if (Busy || inGame) return;
+            replay = true;
+            Go("Boot");
         }
         private void Go(string name)
         {

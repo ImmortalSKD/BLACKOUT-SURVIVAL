@@ -4,7 +4,7 @@
 
 ## 1. High concept
 
-**BLACKOUT** is a cinematic, isometric 3D survival strategy game set in **2049**, after a mysterious
+**BLACKOUT** is a cinematic, isometric 3D survival strategy game set in **2051**, after a mysterious
 global electricity collapse known only as **the Blackout**. Every grid on Earth died at once. No
 explanation. No recovery.
 
@@ -47,14 +47,14 @@ Designed for mobile: progress in small sessions; no penalty for closing the app 
 
 ## 3. Setting & narrative
 
-- **Year 2049.** Cities stand intact but dead: elevators frozen, streets dark, weather wearing everything down.
+- **Year 2051.** Cities stand intact but dead: elevators frozen, streets dark, weather wearing everything down.
 - **The Blackout** happened ~2 years before gameplay begins. Cause unknown — discovered through the story. The truth is documented privately by the design team, drip-fed via recoverable **data slates**, radio broadcasts, and survivor stories.
 - **Tone:** grounded near-future. Practical tech, improvised repairs, human warmth against cold ruins. No zombies; threats are human and environmental.
 - **Factions (planned):** independent settlements, raider bands, a cult called **the Current** that worships the outage, and a ghost of the old power authority (story only at first).
 
 ## 4. Player-facing systems
 
-Status of each: **PLANNED** (designed, not built) → **PROTOTYPE** (playable, rough) → **IMPLEMENTED** (in-game, tested). The Relay Ward prototype uses the 2049 playable year and a collapse two years before. It implements one map, one shelter with fixed upgrade locations, seven resource types, two named recruits, three duty choices, five recoverable accounts and three outcome texts. See [the story bible](../AI_COORDINATION/reports/ASTRA_STORY_BIBLE.md) for the chapter and [the status report](../AI_COORDINATION/reports/ASTRA_COMPLETE_PROJECT_STATUS.md) for the distinction between tested features and future systems.
+Status of each: **PLANNED** (designed, not built) → **PROTOTYPE** (playable, rough) → **IMPLEMENTED** (in-game, tested). The Relay Ward prototype uses the 2051 playable year and a collapse two years before. It implements one map, one shelter with fixed upgrade locations, seven resource types, two named recruits, three duty choices, five recoverable accounts and three outcome texts. See [the story bible](../AI_COORDINATION/reports/ASTRA_STORY_BIBLE.md) for the chapter and [the status report](../AI_COORDINATION/reports/ASTRA_COMPLETE_PROJECT_STATUS.md) for the distinction between tested features and future systems.
 
 ### 4.1 Exploration (isometric, 3D)
 - Isometric camera with pan, pinch-zoom, edge-tap scrolling.

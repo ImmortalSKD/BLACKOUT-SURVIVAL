@@ -83,6 +83,19 @@ namespace Blackout.UI
             Label(r,value,5,1,w-10,h-2,size,selected ? Ink : Color.white,true,TextAnchor.MiddleCenter);
             return key;
         }
+        protected void CaptionControls(Action refresh, int top = 105)
+        {
+            string option = OpeningSettings.Captions == 0 ? "OFF" : OpeningSettings.Captions == 1 ? "ON" : "LARGE";
+            Key(modal,"SUBTITLES    "+option,32,top,340,63,()=>
+            {
+                OpeningSettings.Captions = (OpeningSettings.Captions+1)%3;
+                refresh();
+            });
+            Key(modal,"−",389,top,69,63,()=>{OpeningSettings.Volume -= 10; refresh();},false,26);
+            Label(modal,"NARRATION   "+OpeningSettings.Volume+"%",461,top,266,63,19,null,true,TextAnchor.MiddleCenter);
+            Key(modal,"+",732,top,69,63,()=>{OpeningSettings.Volume += 10; refresh();},false,26);
+        }
+
         protected void Close()
         {
             if (!modal) return;

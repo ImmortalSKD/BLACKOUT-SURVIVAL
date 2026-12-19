@@ -61,13 +61,74 @@ namespace Blackout.Tests
         [UnityTest]
         public IEnumerator BootToPowerAndResume()
         {
-            yield return SceneManager.LoadSceneAsync("Boot");
+            // Only the isolated editor batch profile is reset. Interactive tests
+            // must leave an author's own local profile untouched.
+            if (Application.isBatchMode && Application.isEditor)
+            {
+                PlayerPrefs.DeleteKey(OpeningSettings.SeenKey);
+                OpeningSettings.Captions = 1;
+                OpeningSettings.Volume = 100;
+                yield return SceneManager.LoadSceneAsync("Boot");
+                yield return null;
+                Assert.IsTrue(PlayerPrefs.HasKey(OpeningSettings.SeenKey));
+                Assert.IsNotNull(Object.FindAnyObjectByType<Opening>());
+                Click("SKIP");
+                yield return WaitFor("MainMenu");
+                Assert.IsFalse(GameObject.Find("CONTINUE").GetComponent<Button>().interactable);
+                yield return SceneManager.LoadSceneAsync("Boot");
+                yield return WaitFor("MainMenu");
+                Assert.IsNull(Object.FindAnyObjectByType<Opening>());
+                Click("REPLAY INTRO");
+                yield return WaitFor("Boot");
+                var opening = Object.FindAnyObjectByType<Opening>();
+                Assert.IsNotNull(opening);
+                double deadline = Time.realtimeSinceStartupAsDouble + 24;
+                while (opening.Elapsed < 2 && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
+                Assert.IsTrue(opening.Playing);
+                if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                    Assert.IsTrue(opening.HasPicture,"Decoder did not produce a frame");
+                Assert.IsTrue(System.Array.Exists(Object.FindObjectsByType<Text>(),x=>x.text=="YEAR 2049"));
+                Capture("City2049");
+                Click("OPTIONS");
+                double at = opening.Elapsed;
+                Click("SUBTITLES    ON");
+                Click("−");
+                yield return null;
+                Assert.AreEqual(2,OpeningSettings.Captions);
+                Assert.AreEqual(90,OpeningSettings.Volume);
+                Assert.AreEqual(at,opening.Elapsed,.01);
+                Click("RESUME");
+                deadline = Time.realtimeSinceStartupAsDouble + 195;
+                bool full = System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-fullPrologue") >= 0;
+                if (!full) Click("SKIP");
+                bool logo = false;
+                while (opening && Time.realtimeSinceStartupAsDouble < deadline)
+                {
+                    if (!logo && opening.Elapsed > 162)
+                    {
+                        Capture("PrologueLogo");
+                        logo = true;
+                    }
+                    yield return null;
+                }
+                if (full) Assert.IsTrue(logo);
+                Assert.IsFalse(opening);
+                OpeningSettings.Captions = 1;
+                OpeningSettings.Volume = 100;
+            }
+            else
+            {
+                yield return SceneManager.LoadSceneAsync("Boot");
+                yield return null;
+                if (Object.FindAnyObjectByType<Opening>()) Click("SKIP");
+            }
             yield return WaitFor("MainMenu");
             Assert.AreEqual(1,Object.FindObjectsByType<GameBootstrap>().Length);
             var app=Object.FindAnyObjectByType<GameBootstrap>();
             Assert.IsNotNull(Object.FindAnyObjectByType<MainMenu>());
             Capture("Title");
-            app.Begin(null);
+            if (Application.isBatchMode && Application.isEditor) Click("NEW GAME");
+            else app.Begin(null);
             yield return WaitFor("Shelter");
             var hud=Object.FindAnyObjectByType<HudPresenter>();
             var sites=Object.FindObjectsByType<ScavengeNode>();

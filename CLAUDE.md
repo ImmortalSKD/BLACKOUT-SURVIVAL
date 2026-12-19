@@ -1,6 +1,6 @@
 # BLACKOUT — Permanent Project Instructions
 
-A cinematic, isometric 3D survival strategy game set in 2049 after a mysterious
+A cinematic, isometric 3D survival strategy game set in 2051 after a mysterious
 global electricity collapse. Unity 6, C#, URP. Target: Android first, Windows-capable.
 
 ---

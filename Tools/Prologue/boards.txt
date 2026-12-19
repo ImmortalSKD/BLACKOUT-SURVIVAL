@@ -1,0 +1,26 @@
+Main bunker exterior|Twin amber strips frame the blast doors. The broken perimeter exposes the approach from the east.|Let the player recognize the entrance through rain before any label appears.
+Command room|A paper map remains on each console. The brightest signals mark the two circuits that still answer.|Keep the consoles readable from an elevated camera and leave a clear path behind the operators.
+Storage room|Steel shelving separates food, medicine and heavy components. Low amber seals identify checked crates.|Remove crates as supplies run low. Reserve the central aisle for two carrying characters.
+Workshop|Scattered parts and steel worktops flank an open aisle. The repair bench faces the entrance.|Animate tools only while a repair is in progress. Leave enough negative space for a repair prompt.
+Medical room|Cool white crosses sit above individual beds. Oxygen fittings share a common service wall.|A lit bay should show where a patient can receive care. Retain a readable cross during outages.
+Generator room|Ribbed copper housings sit below the coolant pipes. The mechanic stands outside the rotor casing.|Use movement, sound and panel lighting together to distinguish running, stalled and empty states.
+Living quarters|Two bunks fit in the depth of each bay. Blankets break up the cold metal frame.|Keep a clear aisle between the bunks so a tired resident can reach a bed without clipping.
+Advanced bunker|A lit operations table and vertical equipment racks expand the original command room.|Retain the first console and the paper maps. Upgrades should show a history of repairs.
+Basic shelter|A single steel room shelters one bed. The unlit window gives the entry a clear silhouette.|Leave enough space on either side to extend the first room without moving the entrance.
+Advanced shelter|Joined modules enclose an illuminated service lane. Solar collectors feed a local battery bank.|Keep the first doorway visible as storage, living space and power equipment accumulate.
+Residential ruins|A stalled car blocks the apartment court. Repeating balconies let a single lit window carry a story.|Vary the interiors and leave one reachable back staircase for a quiet alternative route.
+Industrial district|Transmission towers frame a working yard. Repeated insulators and stacks give the site its scale.|Separate the walkable maintenance lane from the dangerous feeder line with rails and paint.
+Hospital district|An empty gurney and fallen ceiling panels interrupt the long clinical corridor.|Use interrupted pools of light to lead toward the pharmaceutical store and emergency exit.
+Commercial district|Collapsed transport blocks the shopfronts. A faded row of signs survives above the awnings.|Show the market’s former abundance with empty shelf labels and a few hand-marked prices.
+Power station|Broken pylons lean away from the stacks. The substation remains physically connected to the old city.|Keep cable paths visible so restoring a feeder has an intelligible destination.
+Underground network|Cold light separates the two halves of a steel door. Amber maintenance points outline its locking ring.|Preserve an unknown destination beyond the door. Introduce its identity through later records.
+Military zone|Overlapping barricades create a protected entrance and a narrow inspection lane.|Show risk through lines of sight, guard silhouettes and cover before a warning appears.
+Central city skyline|The same towers appear before and after the outage. The brighter facades establish the city’s former scale.|Preserve the skyline across the chronological cut so missing light becomes the story.
+Friendly survivors|Repair patches, exposed hands and an amber pack marker read at walking distance.|Keep work clothing varied. Give each recruit a different tool and a distinct resting posture.
+Hostile survivors|Dark coats, face coverings and unmarked packs make the group readable against haze.|Show a guarded stance and a visible exit before escalation. Avoid relying on red outlines.
+Engineers and medical staff|Copper workwear contrasts with a pale clinical coat. Heavy packs place weight near the shoulders.|Differentiate jobs by the equipment used during work, including a meter or medical bag.
+Camps and traders|A shared fire barrel anchors the courtyard. Light catches the supply crates and water bottles.|Place trade and rest positions off the main path and show the fire fading as fuel runs down.
+Daylight|Dust and low sun soften the abandoned towers. Near surfaces remain cooler and more legible.|Preserve a dark foreground against the bright distance and limit glare near navigation markers.
+Night|Blue fill light preserves the shapes of empty towers. Service windows are the principal light source.|Allow recovering blocks to brighten in sequence. Keep dark roads readable on a small display.
+Rain|Angled streaks pass in front of the wrecks. The damaged signal gives the street a recognisable outline.|Limit streak density near labels and hands. Use a lower particle budget on slower devices.
+Combat environment|A disabled vehicle breaks the view between a patrol and two survivors approaching the checkpoint.|Use the gaps between barriers as decisions. The player should see an escape route before committing.

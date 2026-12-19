@@ -1,7 +1,7 @@
 # BLACKOUT  /  RELAY WARD
 ### A field guide for your first night
 
-The grid went silent two years ago. In 2049, a tram conductor is still punching tickets in the dark. You play Mara Sen. Keep the ward alive long enough to learn why.
+The grid went silent two years ago. In 2051, a tram conductor is still punching tickets in the dark. You play Mara Sen. Keep the ward alive long enough to learn why.
 
 ## Start
 

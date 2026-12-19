@@ -1,0 +1,47 @@
+city|1.05|YEAR 2049
+city|0.5|Humanity had reached an extraordinary age.
+avenue|0.33|Cities never slept.
+avenue|0.36|Machines worked endlessly.
+plant|0.45|Artificial intelligence controlled essential infrastructure.
+plant|0.65|Electricity connected every corner of civilisation.
+night|1.14|Humanity believed it had conquered the darkness.
+night|1.3|But it was wrong.
+fault|0.86|One night, something went terribly wrong.
+fault|0.22|A catastrophic failure in the global electrical infrastructure
+fault|0.8|triggered an unprecedented chain reaction.
+plantoff|0.6|Power stations went silent.
+plantoff|0.52|Communication networks collapsed.
+stop|0.42|Transportation systems stopped.
+ward|0.81|Hospitals lost electricity.
+wave|1.26|Entire cities disappeared into darkness.
+radio|0.45|Governments struggled to understand what had happened.
+radio|2.95|Emergency broadcasts became increasingly desperate.
+dark|0.23|Nobody knew whether the collapse was an accident,
+dark|1.12|sabotage or something much worse.
+dark|2.4|And then the world went silent.
+ruin|1.03|TWO YEARS LATER – 2051
+ruin|0.52|Civilisation is no longer what it once was.
+road|0.35|The streets are abandoned.
+road|0.36|Buildings lie in ruins.
+wreck|0.46|Fuel is precious.
+hospital|0.6|Food and medicine are becoming increasingly difficult to find.
+search|0.23|Survivors have formed small communities,
+search|0.64|fighting every day to remain alive.
+camp|0.68|Some protect one another.
+hostile|1.03|Others will do anything to survive.
+deadplant|0.97|Electricity has become more valuable than gold.
+tunnel|0.3|And somewhere beneath the ruins,
+tunnel|1.3|the truth about the blackout remains buried.
+alone|0.74|You are not a soldier.
+alone|0.79|You are not a hero.
+alone|1.15|You are simply someone who survived.
+campwide|0.12|Now, you must build a shelter, gather resources,
+campwide|0.23|protect the people who depend on you,
+power|0.08|restore electricity and explore the ruins
+power|0.9|of a civilisation that once controlled the world.
+hostile2|0.8|But be careful.
+hostile2|0.91|Not everyone you encounter is your friend.
+door|1.12|And the greatest danger may not be the darkness itself.
+door|1.85|It may be the people who created it.
+title|1.12|Welcome to BLACKOUT.
+title|3.6|WHEN THE LIGHTS GO OUT, HUMANITY FIGHTS TO SURVIVE.

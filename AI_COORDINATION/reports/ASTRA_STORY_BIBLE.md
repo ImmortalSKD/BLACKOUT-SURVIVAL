@@ -4,7 +4,7 @@
 
 ## Continuity
 
-The original design dates the playable world to 2049, roughly two years after the outage. This chapter follows that convention. The collapse occurred in 2047. Keep the calendar flexible in the dialogue until the owner settles the conflicting date in the handoff. No supernatural enemies. The strange sounds have physical causes.
+The grid collapses in 2049. The playable chapter begins two years later in 2051. The opening leaves the cause unresolved. Keep the cause and the decision that followed it in the late evidence chain. No supernatural enemies. The strange sounds have physical causes.
 
 ## What happened • writer spoilers
 

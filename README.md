@@ -1,6 +1,6 @@
 # BLACKOUT
 
-*A cinematic, isometric 3D survival strategy game set in 2049 — after the lights went out.*
+*A cinematic, isometric 3D survival strategy game set in 2051 — after the lights went out.*
 
 > Every grid on Earth died at once. No warning. No explanation. Two years later, small bands of
 > survivors scrape through dead cities, chasing fuel, salvage — and answers. In BLACKOUT you lead

@@ -36,13 +36,16 @@ namespace Blackout.UI
             Label(root,"WHEN THE LIGHTS GO OUT, HUMANITY FIGHTS TO SURVIVE.",78,216,660,32,17,Soft,true);
             int y = 296;
             Key(root,current == null ? "NEW GAME" : "CONTINUE",78,y,300,58,()=>app.Begin(current),true,21);
-            if (current != null) { y+=66; Key(root,"NEW GAME",78,y,300,54,Confirm); }
+            y+=66;
+            if (current != null) Key(root,"NEW GAME",78,y,300,54,Confirm);
+            else Key(root,"CONTINUE",78,y,300,54,()=>{}).interactable = false;
             y+=62;
             Key(root,"LOAD GAME",78,y,300,54,Slots);
             Key(root,"SETTINGS",78,y+62,146,54,Settings);
             Key(root,"CREDITS",232,y+62,146,54,Credits);
-            Key(root,"EXIT",78,y+124,300,50,Exit);
-            status = Label(root,current == null ? app.Saves.Status : $"DAY {current.day+1:00}    /    RELAY WARD    /    2049",
+            Key(root,"REPLAY INTRO",78,y+124,194,50,app.ReplayOpening);
+            Key(root,"EXIT",280,y+124,98,50,Exit);
+            status = Label(root,current == null ? app.Saves.Status : $"DAY {current.day+1:00}    /    RELAY WARD    /    2051",
                 79,632,575,39,17,Soft,true);
             Label(root,"09     /     SOUTH TRANSIT AUTHORITY",842,640,365,32,15,Gold,true,TextAnchor.MiddleRight);
         }
@@ -85,12 +88,13 @@ namespace Blackout.UI
                 PlayerPrefs.SetInt("fps",Application.targetFrameRate);
                 Settings();
             });
-            Label(modal,"Tap the street to walk or a site to search. Drag with a finger or the middle mouse button to pan. Pinch or scroll to zoom. Open ROUTES to reach any site. Return HOME to unload.",32,204,770,185,22,Soft);
+            CaptionControls(Settings,193);
+            Label(modal,"Tap the street to walk or a site to search. Drag with a finger or the middle mouse button to pan. Pinch or scroll to zoom. Open ROUTES to reach any site. Return HOME to unload.",32,274,770,175,22,Soft);
         }
         private void Credits()
         {
             Sheet("BLACKOUT    /    CREDITS",Close);
-            Label(modal,"A survival strategy game by ImmortalSKD\n\nRelay Ward    /    Chapter One\nBuilt in Unity 6    /    Original procedural scenery and sound",32,96,765,264,25,Soft);
+            Label(modal,"A survival strategy game by ImmortalSKD\n\nRelay Ward    /    Chapter One\nBuilt in Unity 6    /    Original scenery and sound\nPrologue voices synthesized locally with Kokoro",32,96,765,264,25,Soft);
         }
         private void Exit()
         {
