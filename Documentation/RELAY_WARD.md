@@ -5,7 +5,9 @@ The grid went silent two years ago. In 2049, a tram conductor is still punching 
 
 ## Start
 
-Extract the entire Windows archive and open BLACKOUT.exe. Keep the adjacent folders and libraries together. Choose New Game. On a later visit, Continue opens the latest valid save. Load Game offers the previous valid record too. Starting a new game replaces progress on the next save.
+**Android** uses the ARM64 test APK for Android 8.0 or later. It is debug-signed. This build has passed package checks only. It has not been tested on a phone.
+
+**Windows** runs on x64. Extract the entire Windows archive and open BLACKOUT.exe. Keep the adjacent folders and libraries together. Choose New Game. On a later visit, Continue opens the latest valid save. Load Game offers the previous valid record too. Starting a new game replaces progress on the next save.
 
 ## Get through the first night
 

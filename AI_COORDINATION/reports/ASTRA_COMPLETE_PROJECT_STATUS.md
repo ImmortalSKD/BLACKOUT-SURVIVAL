@@ -1,5 +1,9 @@
 # BLACKOUT | takeover inventory, 19 December 2026
 
+## Current result
+
+Relay Ward is playable in the editor. The complete chapter journey passed and all 74 EditMode tests passed. The Windows x64 standalone reached the title screen. An ARM64 Android test APK passed package checks. Android installation, phone gameplay, performance, release lint and production signing remain unverified. The entry matrix below describes the inherited state. The second matrix covers the implemented systems.
+
 ## Entry evidence
 Local main at 0b1345f, 15 commits, no tracking branch. The origin URL matches ImmortalSKD/BLACKOUT-SURVIVAL and returned no main or HEAD at entry. Migration 27cef04 retained the nested Unity path. The old inner bundle verifies. Earlier camera and scene fixes (3b95524, 6c52da1, 7420f3d, 51a6e4d) preceded 4d16888. Its reported Lit GUID f21d… does not match installed URP Lit 933532a4fcc9baf4fa0491de14d08ed7. Art moved to Data/Art in the working tree. The scene, tests and assembly graph also changed outside HEAD. Backups/astra-entry-20261219-203334 holds source tar, both patches, index and bundle.
 

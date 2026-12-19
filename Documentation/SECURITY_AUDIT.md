@@ -30,3 +30,7 @@
 - The item store now rejects invalid IDs, negative capacity, capacity below occupancy and whole additions that cannot fit. Tests include integer overflow, invalid enum values, slot overflow and failed transfers. Stock levels change through ResourceService.
 - Save tests cover canonical v1 payloads, CRC mismatch, absent keys, unsupported version, negative values, invalid floating point input, truncation, large files, recovery and preservation of the last valid backup. The reader has a 32 KiB limit. Player-facing saves use a separate location from editor batch runs. No ad or external reward path exists.
 - Remaining verification includes Android process interruption during write, cross-platform replace semantics, malformed nested input robustness, OS backup behavior, an independent red-without-fix review and release signing. Release certification remains open.
+
+### Android test package
+
+The generated library requested INTERNET despite the offline game configuration. The launcher manifest removes that declaration and sets allowBackup false. Verified both on the assembled ARM64 APK. The only uses-permission entry was the package-specific receiver permission. The v2 signature verified using Android build-tools 36.0.0. Debug signing is suitable only for testing. Android release lint, a release keystore and a device interruption test remain outstanding.

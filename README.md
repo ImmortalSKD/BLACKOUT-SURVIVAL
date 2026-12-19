@@ -51,6 +51,10 @@ Key documents:
 
 Start with the [Relay Ward field guide](Documentation/RELAY_WARD.md). The first chapter includes exploration, shelter upgrades, a generator, supply decisions and branching radio outcomes. See the [roadmap](Documentation/DEVELOPMENT_ROADMAP.md) for remaining scope and the [validation record](AI_COORDINATION/reports/ASTRA_TESTING_STATUS.md) for test and device status.
 
+## Verification
+
+From Windows PowerShell run `./Tools/Verify-Blackout.ps1` with the Unity project closed. The command runs EditMode and PlayMode and checks both XML summaries. The optional -Windows and -Android switches request player builds after testing. Android needs the Unity Android support module and access to the Gradle dependencies.
+
 ## Contributing / working with the repo
 
 - Unity 6 LTS with Android Build Support modules.
