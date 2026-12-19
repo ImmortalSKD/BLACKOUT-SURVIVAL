@@ -27,8 +27,8 @@ namespace Blackout.UI
     public static class OpeningSettings
     {
         // The current offline game has one local profile and a recovery file for that profile.
-        private static string Prefix => Application.isEditor ?
-            (Application.isBatchMode ? "batch.opening." : "editor.opening.") : "local.opening.";
+        private static string Prefix => Application.isBatchMode ? "batch.opening." :
+            Application.isEditor ? "editor.opening." : "local.opening.";
         public static string SeenKey => Prefix + "seen";
         public static bool ShouldPlay(bool replay, bool seen, bool hasSave) => replay || (!seen && !hasSave);
         public static void MarkSeen()

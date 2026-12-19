@@ -212,9 +212,88 @@ namespace Blackout.EditorTools
             Box(Glass,-5.92f,1.62f,-1.32f,2.4f,1.21f,.18f);
             Box(Trim,-7.92f,.65f,-2.38f,1.15f,.5f,2.1f);
             Obstacle(-6,-4,6,6);
+            Bake("Ward ");
+            var prefab = PrefabUtility.SaveAsPrefabAsset(block.gameObject,"Assets/_Project/Prefabs/RelayWard.prefab");
+            Object.DestroyImmediate(block.gameObject);
+            return prefab;
+        }
+
+public void BuildWorks()
+        {
+            block = Group("Canal Works   /   Industrial Zone");
+            Box("43494B",0,-.12f,0,80,.26f,80);
+            for (int j=-3;j<=3;j++)
+            {
+                Box("30383D",j*12,.026f,0,5,.03f,70);
+                Box("30383D",0,.026f,j*12,70,.03f,5);
+                for (int i=-9;i<=9;i++)
+                    Box(Yellow,i*3,.051f,j*12-2,1.53f,.02f,.14f);
+            }
+            for (int x=-12;x<=12;x+=12)
+            {
+                Box(Iron,x,2.4f,6,.26f,4.8f,.29f);
+                Box(Trim,x,4.9f,6,2.73f,.28f,.9f);
+            }
+            // North casting sheds, punched windows and a gantry above the access lane.
+            for(int i=-2;i<=2;i++)
+            {
+                float x=i*10,z=i==-1?10:17;
+                Box(i%2==0?Brick:Stone,x,3.2f,z,8,6.4f,8);
+                Obstacle(x,z,8.2f,8.2f);
+                Box(Iron,x,6.52f,z,8.4f,.34f,8.4f);
+                Box(Glass,x,1.95f,z-4.1f,4,3.9f,.16f);
+                for(int j=-3;j<=3;j++)
+                {
+                    Box(Glass,x+j,5,z-4.1f,.81f,1.19f,.12f);
+                    Box(Iron,x+j,6.83f,z,.21f,.29f,8);
+                }
+                for(int j=0;j<7;j++)
+                    Box(j%2==0?Brick:White,x+2,7.62f+j*1.9f,z+1.9f,1.46f,1.9f,1.46f);
+            }
+            for (int j=0;j<12;j++)
+            {
+                Box(Iron,-13+j*2,.39f,-14,1.94f,.8f,2);
+                Box(Stone,-13+j*2,.89f,-14,1.96f,.2f,2.2f);
+                Box(Glass,-13+j*2,.11f,-18,2,.14f,5.8f);
+                Box("63717A",-13+j*2,.23f,-17+j%3,1.4f,.06f,.26f);
+            }
+            Obstacle(-2,-17,26,8);
+            for(int k=-1;k<=1;k+=2)
+            {
+                float x=k*15;
+                for(int p=-1;p<=1;p+=2)
+                {
+                    Box(Iron,x+p*1.5f,2.15f,-6, .45f,4.3f,.45f);
+                    Box(Brick,x+p*1.5f,2.15f,-6,.24f,5.2f,.31f,0,p*31);
+                }
+                for(int i=0;i<6;i++)
+                    Box(i==1||i==4?Trim:Green,x,4.33f+i*.63f,-6,4.4f,.63f,4.5f);
+                Box(Iron,x,8.17f,-6,4.75f,.22f,4.85f);
+                Obstacle(x,-6,4.2f,4.2f);
+                for(int i=0;i<4;i++)
+                {
+                    Box(Brick,x-k*1.63f,1.41f,-10-i*.6f,4,.31f,.42f);
+                    Box(Iron,x-k*3.6f,.8f,-10-i*.6f,.32f,1.61f,.42f);
+                }
+            }
+            for(int j=-1;j<=1;j+=2)
+            {
+                Box(Yellow,j*4.3f,3.47f,9,.57f,6.94f,.59f);
+                for (int i=0;i<5;i++) Box(Iron,j*4.3f,.61f+i,9,.66f,.3f,.64f);
+            }
+            Box(Yellow,0,7,9,10.72f,.79f,.86f);
+            Box(Iron,.5f,5.69f,9,.14f,2.91f,.15f);
+            Box(Brick,.5f,4,9,1.12f,.56f,.77f);
+            for(int i=0;i<5;i++) Box(i%2==0?Iron:Green,0,1.06f,10.67f+i*.38f,3.46f,2.12f,.36f);
+            Obstacle(0,11.4f,3.5f,2.22f);
+            Bake("Canal ");
+        }
+
+        private void Bake(string prefix)
+        {
             foreach(var pair in parts)
             {
-                var mesh = new Mesh {name="Ward "+pair.Key,indexFormat=IndexFormat.UInt32};
+                var mesh = new Mesh {name=prefix+pair.Key,indexFormat=IndexFormat.UInt32};
                 mesh.CombineMeshes(pair.Value.ToArray(),true,true);
                 string path = Art+mesh.name.Replace("+","Lit")+".asset";
                 var old = AssetDatabase.LoadAssetAtPath<Mesh>(path);
@@ -224,9 +303,6 @@ namespace Blackout.EditorTools
                 t.gameObject.AddComponent<MeshFilter>().sharedMesh=mesh;
                 t.gameObject.AddComponent<MeshRenderer>().sharedMaterial=Paint(pair.Key);
             }
-            var prefab = PrefabUtility.SaveAsPrefabAsset(block.gameObject,"Assets/_Project/Prefabs/RelayWard.prefab");
-            Object.DestroyImmediate(block.gameObject);
-            return prefab;
         }
     }
 }

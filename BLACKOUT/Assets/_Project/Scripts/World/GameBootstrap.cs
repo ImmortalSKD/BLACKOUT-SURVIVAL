@@ -28,9 +28,9 @@ namespace Blackout.World
             Application.targetFrameRate = PlayerPrefs.GetInt("fps",60);
             config = UnityEngine.Resources.Load<SurvivalTuning>("District");
             string directory = Application.persistentDataPath;
-#if UNITY_EDITOR
-            directory = System.IO.Path.Combine(directory, Application.isBatchMode ? System.IO.Path.Combine("BatchTests",System.IO.Path.GetRandomFileName()) : "Editor");
-#endif
+            if (Application.isBatchMode)
+                directory = System.IO.Path.Combine(directory,"BatchTests",System.IO.Path.GetRandomFileName());
+            else if (Application.isEditor) directory = System.IO.Path.Combine(directory,"Editor");
             Saves = new SaveLoadService(directory,config);
             Register();
             states.TransitionTo(GameState.Boot);
@@ -57,7 +57,7 @@ namespace Blackout.World
                 else Go("MainMenu");
                 return;
             }
-            if (scene.name == "Shelter")
+            if (scene.name == "Shelter" || scene.name == "Industrial")
             {
                 if (Run == null) Prepare(null);
                 inGame = true;
@@ -93,8 +93,25 @@ namespace Blackout.World
         {
             if (Busy) return;
             Prepare(data);
-            Go("Shelter");
+            Go(Run.State.industrial ? "Industrial" : "Shelter");
         }
+
+        public void CrossCanal()
+        {
+            if (Busy || !inGame || Run.State.chapter != 7) return;
+            Run.Clock.IsPaused = false;
+            var state = Run.State;
+            Run.Advance(Run.Clock.DayLengthSeconds/24f);
+            state.industrial = !state.industrial;
+            state.x = 0;
+            state.z = -2;
+            if (!state.industrial) Run.Deposit();
+            else Run.Tell("Industrial Zone  /  " + Pumpworks.Goal(state));
+            inGame = false;
+            Rate = 1;
+            Go(state.industrial ? "Industrial" : "Shelter");
+        }
+
         public void Menu()
         {
             if (Busy || !Save()) return;

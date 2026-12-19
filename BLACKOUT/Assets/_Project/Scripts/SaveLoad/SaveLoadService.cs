@@ -40,7 +40,19 @@ namespace Blackout.SaveLoad
 
         public static string Encode(SavePayload data)
         {
-            string json = JsonUtility.ToJson(data);
+            return Seal(JsonUtility.ToJson(data));
+        }
+        // The previous format ends at clinicHelp. Check the exact older
+        // document with its own checksum before accepting default expansion fields.
+        private static bool OriginalRecord(string text,SavePayload data)
+        {
+            if (data.industrial || data.works != 0) return false;
+            string current = JsonUtility.ToJson(data);
+            int end = current.IndexOf(",\"industrial\":",StringComparison.Ordinal);
+            return end > 0 && text == Seal(current.Substring(0,end)+"}");
+        }
+        private static string Seal(string json)
+        {
             return json.Substring(0, json.Length - 1) + ",\"hash\":\"" + Crc(json).ToString("X8") + "\"}";
         }
 
@@ -54,7 +66,7 @@ namespace Blackout.SaveLoad
                 // Canonical JSON comparison rejects missing, reordered, mistyped and duplicate fields.
                 if (!text.StartsWith("{\"v\":1,", StringComparison.Ordinal) || !text.EndsWith("\"}")) return null;
                 var data = JsonUtility.FromJson<SavePayload>(text);
-                if (data == null || !data.Valid(tuning) || text != Encode(data)) return null;
+                if (data == null || !data.Valid(tuning) || (text != Encode(data) && !OriginalRecord(text,data))) return null;
                 return data;
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is ArgumentException)

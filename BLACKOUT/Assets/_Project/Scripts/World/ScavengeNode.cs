@@ -12,8 +12,9 @@ namespace Blackout.World
         private Session run;
         private IEventBus bus;
         public bool Home => site < 0;
-        public int Remaining => Home ? 1 : 2 - run.State.searches[site];
-        public string InteractionPrompt => Home ? "HOME" : title + "   " + Remaining;
+        public int Remaining => Home ? 1 : run.State.industrial ?
+            (Pumpworks.Done(run.State,site) ? 0 : 1) : 2 - run.State.searches[site];
+        public string InteractionPrompt => Home ? title : run.State.industrial ? title+(Remaining==0?"   OK":"") : title + "   " + Remaining;
         private void Start()
         {
             run = ServiceLocator.Instance.Resolve<Session>();
@@ -27,6 +28,12 @@ namespace Blackout.World
         public void Interact(Vector3 pos)
         {
             if (!CanInteract(pos)) return;
+            if (run.State.industrial)
+            {
+                if (Home) ServiceLocator.Instance.Resolve<GameBootstrap>().CrossCanal();
+                else Pumpworks.Visit(run,site);
+                return;
+            }
             if (Home) { run.Deposit(); return; }
             int count = 3 - Remaining;
             if (!run.Search.Collect(site,table)) return;

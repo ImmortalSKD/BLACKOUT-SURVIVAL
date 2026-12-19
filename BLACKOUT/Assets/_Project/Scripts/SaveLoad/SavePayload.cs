@@ -17,6 +17,8 @@ namespace Blackout.SaveLoad
         public int health = 100, hunger, thirst, fatigue, wounds, morale = 60;
         public int rooms, battery, priority, output, chargeHours, wear, crew, role, trust, clues, chapter, ending;
         public bool running, shared, decided, clinicHelp;
+        public bool industrial;
+        public int works;
         public bool Has(Room room) => (rooms & (int)room) != 0;
         public int Capacity => Has(Room.Lockers) ? 60 : 24;
 
@@ -35,7 +37,9 @@ namespace Blackout.SaveLoad
             foreach (int n in searches) if (n < 0 || n > 2) return false;
             foreach (int n in new[] {health,hunger,thirst,fatigue,morale,trust,wear})
                 if (n < 0 || n > 100) return false;
-            return used <= tuning.packSlots && health > 0 && wounds >= 0 && wounds <= 3 &&
+            return works >= 0 && works < 32 && (chapter == 7 || (!industrial && works == 0)) &&
+                ((works & 4) == 0 || (works & 3) == 3) && ((works & 8) == 0 || (works & 4) != 0) &&
+                ((works & 16) == 0 || (works & 8) != 0) && used <= tuning.packSlots && health > 0 && wounds >= 0 && wounds <= 3 &&
                 rooms >= 0 && rooms < 128 && battery >= 0 && battery <= 6 && priority >= 0 && priority < 4 &&
                 output >= 0 && output < 16 && chargeHours >= 0 && chargeHours <= 1 &&
                 crew >= 0 && crew <= 2 && role >= 0 && role < 3 && clues >= 0 && clues < 32 &&

@@ -186,7 +186,14 @@ namespace Blackout.Tests
             app.Menu();
             yield return WaitFor("MainMenu");
             Assert.IsNotNull(app.Saves.Load());
-            app.Begin(app.Saves.Load());
+            if (Application.isBatchMode && Application.isEditor)
+            {
+                PlayerPrefs.DeleteKey(OpeningSettings.SeenKey);
+                yield return SceneManager.LoadSceneAsync("Boot");
+                yield return WaitFor("MainMenu");
+                Assert.IsNull(Object.FindAnyObjectByType<Opening>());
+            }
+            Click("CONTINUE");
             yield return WaitFor("Shelter");
             Assert.AreEqual(fuel,app.Run.Stock.GetAmount(ResourceType.Fuel));
             Assert.AreEqual(1,app.Run.State.day);
@@ -224,6 +231,35 @@ namespace Blackout.Tests
             Capture("Outcome");
             Assert.True(app.Save());
             Assert.AreEqual(7,app.Saves.Load().chapter);
+            Click("CLOSE");
+            Click("ROUTES");
+            Click("INDUSTRIAL ZONE    /    1 HOUR");
+            yield return WaitFor("Industrial");
+            Assert.IsTrue(app.Run.State.industrial);
+            hud = Object.FindAnyObjectByType<HudPresenter>();
+            sites = Object.FindObjectsByType<ScavengeNode>();
+            Assert.AreEqual(6,sites.Length);
+            Capture("Canal");
+            Assert.IsFalse(Pumpworks.Visit(run,2));
+            Time.timeScale=4;
+            for(int i=0;i<4;i++) yield return Travel(hud,sites,i,run);
+            Assert.IsTrue(Pumpworks.Pumping(run.State));
+            Assert.IsTrue(app.Save());
+            Assert.AreEqual(15,app.Saves.Load().works);
+            Capture("Pumping");
+            yield return Travel(hud,sites,4,run);
+            Assert.AreEqual(31,run.State.works);
+            app.Menu();
+            yield return WaitFor("MainMenu");
+            Click("CONTINUE");
+            yield return WaitFor("Industrial");
+            Assert.AreEqual(31,app.Run.State.works);
+            Assert.IsTrue(Object.FindAnyObjectByType<DistrictView>().supply.activeInHierarchy);
+            Click("ROUTES");
+            Click("RELAY WARD    /    1 HOUR");
+            yield return WaitFor("Shelter");
+            Assert.IsFalse(app.Run.State.industrial);
+            Assert.IsTrue(Pumpworks.Pumping(app.Run.State));
         }
 
         private static IEnumerator Travel(HudPresenter hud,ScavengeNode[] sites,int index,Session run)

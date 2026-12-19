@@ -11,7 +11,7 @@ namespace Blackout.World
     public sealed class DistrictView : MonoBehaviour
     {
         public Transform left, right, rotor, resident;
-        public GameObject lightsOn, radioOn, motorOn;
+        public GameObject lightsOn, radioOn, motorOn, canal, supply;
         public GameObject[] buildings;
         public Light torch;
         private Session run;
@@ -30,17 +30,22 @@ namespace Blackout.World
         private void Refresh()
         {
             revision = run.Revision;
-            for (int i = 0; i < buildings.Length; i++) buildings[i].SetActive(run.State.Has((Room)(1 << i)));
-            lightsOn.SetActive(run.Grid.Lit(Circuit.Lights));
-            radioOn.SetActive(run.Grid.Lit(Circuit.Radio));
-            motorOn.SetActive(run.State.running);
-            resident.gameObject.SetActive(run.State.crew > 0);
+            for (int i = 0; i < buildings.Length; i++) buildings[i].SetActive(!canal && run.State.Has((Room)(1 << i)));
+            if (canal)
+            {
+                canal.SetActive(Pumpworks.Powered(run.State));
+                supply.SetActive(Pumpworks.Pumping(run.State));
+            }
+            lightsOn.SetActive(!canal && run.Grid.Lit(Circuit.Lights));
+            radioOn.SetActive(!canal && run.Grid.Lit(Circuit.Radio));
+            motorOn.SetActive(!canal && run.State.running);
+            resident.gameObject.SetActive(!canal && run.State.crew > 0);
             torch.enabled = run.Night;
             agent.speed = 4.6f - run.State.wounds * 0.45f;
         }
         private void Update()
         {
-            if (run == null) return;
+            if (run == null || run.State.industrial != (canal != null)) return;
             if (agent.isOnNavMesh && agent.isStopped != run.Clock.IsPaused) agent.isStopped = run.Clock.IsPaused;
             var pos = transform.position;
             run.State.x = pos.x;

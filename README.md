@@ -7,10 +7,16 @@
 > one of those bands: explore the dark, rebuild the light, and uncover what caused the Blackout.
 
 <p>
-  <em>Relay Ward, a playable single-district Unity prototype.</em>
+  <em>Offline development build 0.2.0 · Relay Ward and Canal Works</em>
 </p>
 
-## The game
+## Download BLACKOUT
+
+The [official Releases page](https://github.com/ImmortalSKD/BLACKOUT-SURVIVAL/releases) is the distribution location. There is no approved public 0.2.0 release. Local Windows and Android test packages are gated on platform validation and release signing. [Installation and controls](Documentation/RELAY_WARD.md) · [Build status](AI_COORDINATION/BLACKOUT-ASTRA-PROGRESS.md)
+
+A new profile opens with a narrated 2049–2051 film. Choose Replay Intro at the title to see it again. After the Relay 09 decision, take the ferry from Routes to the Industrial Zone. Restore the canal turbine and water tower, search the drained locker and bring supplies home.
+
+## Design goals
 
 - **Explore** abandoned cities in isometric 3D — scavenge ruins, vehicles, and infrastructure.
 - **Recruit** survivors with their own needs, skills, and stories.
@@ -49,7 +55,7 @@ Key documents:
 
 ## Development status
 
-Start with the [Relay Ward field guide](Documentation/RELAY_WARD.md). The first chapter includes exploration, shelter upgrades, a generator, supply decisions and branching radio outcomes. See the [roadmap](Documentation/DEVELOPMENT_ROADMAP.md) for remaining scope and the [validation record](AI_COORDINATION/reports/ASTRA_TESTING_STATUS.md) for test and device status.
+Start with the [Relay Ward field guide](Documentation/RELAY_WARD.md). The first chapter includes exploration, shelter upgrades, a generator, supply decisions and branching radio outcomes. See the [roadmap](Documentation/DEVELOPMENT_ROADMAP.md) for remaining scope and the [current validation record](AI_COORDINATION/BLACKOUT-ASTRA-PROGRESS.md) for test and device status.
 
 ## Verification
 

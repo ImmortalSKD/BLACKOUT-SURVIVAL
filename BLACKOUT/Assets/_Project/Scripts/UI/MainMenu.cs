@@ -45,7 +45,7 @@ namespace Blackout.UI
             Key(root,"CREDITS",232,y+62,146,54,Credits);
             Key(root,"REPLAY INTRO",78,y+124,194,50,app.ReplayOpening);
             Key(root,"EXIT",280,y+124,98,50,Exit);
-            status = Label(root,current == null ? app.Saves.Status : $"DAY {current.day+1:00}    /    RELAY WARD    /    2051",
+            status = Label(root,current == null ? app.Saves.Status : $"DAY {current.day+1:00}    /    {(current.industrial ? "CANAL WORKS" : "RELAY WARD")}    /    2051",
                 79,632,575,39,17,Soft,true);
             Label(root,"09     /     SOUTH TRANSIT AUTHORITY",842,640,365,32,15,Gold,true,TextAnchor.MiddleRight);
         }

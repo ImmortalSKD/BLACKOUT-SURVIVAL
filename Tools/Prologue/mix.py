@@ -20,6 +20,7 @@ for i,l in enumerate(P('story.txt').read_text('utf8').splitlines()):
  start=end+float(gap);prev=gap
  if i==17:
   radio=end+.35
+  cues[-1]["end"]=round(radio-.05,3)
   cues.append(dict(start=round(radio,3),end=round(start-.1,3),text='[Radio]  All stations. Please, stand by.'))
 d=math.ceil(start)
 print(d,shots)

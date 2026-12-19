@@ -137,6 +137,7 @@ namespace Blackout.World
             if (Hour == 6)
             {
                 Array.Clear(State.searches,0,State.searches.Length);
+                if (Pumpworks.Pumping(State)) Stock.Add(R.Water,2,"canal pumps");
                 Tell("Dawn. New caches are accessible.");
             }
             RelayStory.Progress(State,Grid);

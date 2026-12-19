@@ -45,6 +45,61 @@ namespace Blackout.Tests
             UnityEngine.Object.DestroyImmediate(loot);
         }
 
+        [Test] public void MigrateOriginalWardAndRejectAlteredRecord()
+        {
+            Directory.CreateDirectory(temp);
+            var json = JsonUtility.ToJson(run.Snapshot());
+            var old = json.Substring(0,json.IndexOf(",\"industrial\":",StringComparison.Ordinal))+"}";
+            uint code = 0xffffffff;
+            foreach (byte value in System.Text.Encoding.UTF8.GetBytes(old))
+            {
+                code ^= value;
+                for (int bit=0;bit<8;bit++) code = (code>>1) ^ ((code&1)==0 ? 0 : 0xedb88320u);
+            }
+            string file = Path.Combine(temp,"savedata.json");
+            string legacy = old.Substring(0,old.Length-1)+",\"hash\":\""+(~code).ToString("X8")+"\"}";
+            File.WriteAllText(file,legacy);
+            var restored = store.Load();
+            Assert.IsNotNull(restored);
+            Assert.IsFalse(restored.industrial);
+            Assert.Zero(restored.works);
+            File.WriteAllText(file,legacy.Replace("\"health\":100","\"health\":95"));
+            Assert.IsNull(store.Load());
+        }
+
+        [Test] public void CanalIsLockedUntilTheDecision()
+        {
+            Assert.IsFalse(Pumpworks.Visit(run,0));
+            run.State.industrial = true;
+            Assert.IsFalse(run.Snapshot().Valid(config));
+            run.State.industrial = false;
+            run.State.works = 8;
+            Assert.IsFalse(run.Snapshot().Valid(config));
+        }
+
+        [Test] public void SluiceAndIsolatorCanBeRecoveredInEitherOrder()
+        {
+            var d = run.State;
+            d.chapter=7; d.ending=1; d.rooms=7; d.crew=1; d.decided=true;
+            d.industrial=true;
+            Assert.False(Pumpworks.Visit(run,2));
+            Assert.True(Pumpworks.Visit(run,1));
+            Assert.False(Pumpworks.Visit(run,1));
+            Assert.True(Pumpworks.Visit(run,0));
+            Assert.False(Pumpworks.Visit(run,3));
+            Assert.True(Pumpworks.Visit(run,2));
+            Assert.True(Pumpworks.Visit(run,3));
+            Assert.True(Pumpworks.Visit(run,4));
+            Assert.False(Pumpworks.Visit(run,4));
+            Assert.AreEqual(31,d.works);
+            Assert.True(store.Save(run.Snapshot()));
+            Assert.AreEqual(31,store.Load().works);
+            int water = run.Stock.GetAmount(R.Water);
+            run.Clock.Restore(d.day,5.9f/24);
+            run.Advance(run.Clock.DayLengthSeconds/48);
+            Assert.AreEqual(water+2,run.Stock.GetAmount(R.Water));
+        }
+
         [Test] public void InvalidResourceAndOverflow()
         {
             var stock = new ResourceService();

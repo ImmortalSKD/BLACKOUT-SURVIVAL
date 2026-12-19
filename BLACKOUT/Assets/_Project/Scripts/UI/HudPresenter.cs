@@ -28,7 +28,7 @@ namespace Blackout.UI
         private Camera view;
         private int revision = -1, lastMinute = -1;
         private float messageUntil;
-        private bool Here => Vector3.Distance(player.transform.position,home.transform.position)<3;
+        private bool Here => !run.State.industrial && Vector3.Distance(player.transform.position,home.transform.position)<3;
         private void Start()
         {
             app = ServiceLocator.Instance.Resolve<GameBootstrap>();
@@ -77,7 +77,7 @@ namespace Blackout.UI
             Key(root,"CREW",512,644,140,58,CrewPage);
             Key(root,"LOG",660,644,132,58,Journal);
             pack = Key(root,"PACK",800,644,180,58,Bag).GetComponentInChildren<Text>();
-            Key(root,"HOME",988,644,144,58,()=>Visit(home),true);
+            Key(root,run.State.industrial ? "FERRY" : "HOME",988,644,144,58,()=>Visit(home),true);
             var speed = Key(root,"1x",1140,644,118,58,()=>{});
             speed.onClick.AddListener(()=> {
                 app.Rate = app.Rate == 1 ? 6 : app.Rate == 6 ? 18 : 1;
@@ -109,8 +109,11 @@ namespace Blackout.UI
             notice.enabled = !modal && Time.time < messageUntil;
             if (revision == run.Revision) return;
             revision = run.Revision;
-            goal.text = RelayStory.Goal(run.State.chapter);
-            grid.text = (run.State.running ? "LIVE" : "OFF") + $"    /    CELL  {run.State.battery} of 6";
+            goal.text = run.State.industrial ? Pumpworks.Goal(run.State) :
+                run.State.chapter==7 && !Pumpworks.Pumping(run.State) ? "Routes now leads to the Industrial Zone." : RelayStory.Goal(run.State.chapter);
+            grid.text = run.State.industrial ?
+                (Pumpworks.Pumping(run.State) ? "CANAL  /  WATER LIVE" : Pumpworks.Powered(run.State) ? "CANAL  /  LIVE" : "CANAL  /  OFF") :
+                (run.State.running ? "LIVE" : "OFF") + $"    /    CELL  {run.State.battery} of 6";
             health.text = $"HP  {run.State.health}\nTired  {run.State.fatigue}";
             for (int i=0;i<7;i++) stock[i].text = run.Stock.GetAmount((ResourceType)i).ToString();
             pack.text = $"PACK   {run.Pack.UsedSlots}/{run.Pack.GetCapacity()}";
@@ -144,7 +147,7 @@ namespace Blackout.UI
         public void Visit(ScavengeNode site)
         {
             Dismiss();
-            if (site.Remaining==0) { Show("Exhausted until dawn."); return; }
+            if (site.Remaining==0) { Show(run.State.industrial ? "Station complete." : "Exhausted until dawn."); return; }
             player.SetDestinationWithInteraction(site.transform.position,site);
             Show("Walking to " + site.title);
         }
@@ -171,8 +174,12 @@ namespace Blackout.UI
         }
         private void Routes()
         {
-            Page("ROUTES    /    RELAY WARD");
-            Info("Choose a destination. Searching costs time. The streets are dangerous after dark.");
+            bool away = run.State.industrial;
+            Page(away ? "INDUSTRIAL ZONE    /    CANAL WORKS" : "ROUTES    /    RELAY WARD");
+            Info(away ? Pumpworks.Goal(run.State)+"  Intake is dangerous at night." :
+                "Choose a destination. Searching costs time. The streets are dangerous after dark.");
+            if (run.State.chapter==7)
+                Choice(6,away ? "RELAY WARD    /    1 HOUR" : "INDUSTRIAL ZONE    /    1 HOUR",()=>{Dismiss();app.CrossCanal();},true);
             for (int i=0;i<sites.Length;i++) { var site=sites[i]; Choice(i,site.InteractionPrompt,()=>Visit(site),site.Home); }
         }
         private void Bag()
@@ -189,7 +196,7 @@ namespace Blackout.UI
         private void Build()
         {
             Page("SHELTER    /    REPAIR BAY");
-            if (!Here) { Info("Return to the bunkhouse before building or resting."); Choice(0,"RETURN HOME",()=>Visit(home),true); return; }
+            if (!Here) { Info(run.State.industrial ? "Take the ferry to build or rest at home." : "Return to the bunkhouse before building or resting."); Choice(0,"RETURN HOME",()=>Visit(home),true); return; }
             Info("M = metal    /    E = electronics    /    Repair the bunks first. Rest until 06:00.");
             for (int i=0;i<7;i++)
             {
@@ -235,6 +242,16 @@ namespace Blackout.UI
         private void Journal()
         {
             var s=run.State;
+            if (s.industrial)
+            {
+                Page("CANAL WORKS    /    SHIFT LOG");
+                Info(Pumpworks.Goal(s));
+                Info("Ivo found the foundry key on the last ferry. A maintenance note says the sluice and isolator must both be ready before the turbine can turn. Avoid the broken intake grating after dark.",148,116);
+                Info(Pumpworks.Pumping(s) ? "The works are supplying Relay Ward with two water units per dawn. Check the drained locker for the last delivery manifest." :
+                    "Reconnect the water tower to supply Relay Ward. The canal turbine runs independently of the shelter generator.",276,110);
+                Choice(6,"OPEN ROUTES",Routes,true);
+                return;
+            }
             Page($"TRANSMISSIONS    /    {s.chapter+1:00}");
             Info(s.ending!=0?RelayStory.Ending(s):RelayStory.Goal(s.chapter));
             if (s.chapter==4)
