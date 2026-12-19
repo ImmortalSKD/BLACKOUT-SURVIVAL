@@ -1,0 +1,17 @@
+{
+    "name": "Blackout.Data",
+    "rootNamespace": "Blackout",
+    "references": [
+        "Blackout.Core",
+        "Blackout.Inventory"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

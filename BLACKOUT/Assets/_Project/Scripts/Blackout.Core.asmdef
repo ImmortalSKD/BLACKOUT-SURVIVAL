@@ -1,6 +1,6 @@
 {
     "name": "Blackout.Core",
-    "rootNamespace": "Blackout.Core",
+    "rootNamespace": "Blackout",
     "references": [
         "Unity.InputSystem",
         "Unity.Cinemachine",

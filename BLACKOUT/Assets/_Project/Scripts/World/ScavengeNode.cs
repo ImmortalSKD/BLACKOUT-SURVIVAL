@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using Blackout.Core;
+using Blackout.Inventory;
 
 namespace Blackout.World
 {
@@ -11,6 +12,8 @@ namespace Blackout.World
         [SerializeField] private int _maxInteractions = 3;
         [SerializeField] private float _interactionCooldown = 1f;
         [SerializeField] private GameObject _visualFeedback;
+        [Header("Loot Settings")]
+        [SerializeField] private LootTable _lootTable;
 
         private int _currentInteractions = 0;
         private float _lastInteractionTime = -1f;
@@ -60,11 +63,31 @@ namespace Blackout.World
                 Destroy(feedback, 1f);
             }
 
+            // Grant items from loot table
+            GrantLoot();
+
             _eventBus?.Publish(new ScavengeNodeInteractedEvent(_nodeId, _currentInteractions, _maxInteractions, transform.position));
 
             if (_currentInteractions >= _maxInteractions)
             {
                 DepleteNode();
+            }
+        }
+
+        private void GrantLoot()
+        {
+            if (_lootTable == null) return;
+
+            var inventory = ServiceLocator.Instance.TryResolve(out IInventoryService inv) ? inv : null;
+            if (inventory == null) return;
+
+            var loot = _lootTable.Roll();
+            if (loot.Count == 0) return;
+
+            foreach (var (itemId, quantity) in loot)
+            {
+                inventory.Add(itemId, quantity, "scavenge");
+                Debug.Log($"[ScavengeNode] Granting {quantity}x {itemId.Value}");
             }
         }
 

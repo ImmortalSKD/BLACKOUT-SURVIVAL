@@ -18,7 +18,7 @@ namespace Blackout.Tests
         {
             _eventBus = new EventBus();
             _service = new ResourceService(_eventBus);
-            _capturedEvent = new ResourceChangedEvent();
+            _capturedEvent = new ResourceChangedEvent(ResourceType.Fuel, 0, 0, "init");
             _eventFired = false;
         }
 
